@@ -35,6 +35,7 @@ fun App() {
                 modifier = screenModifier,
             )
             Screen.Playground -> PlaygroundScreen(
+                strokes = strokes,
                 onBack = { screen = Screen.Draw },
                 modifier = screenModifier,
             )

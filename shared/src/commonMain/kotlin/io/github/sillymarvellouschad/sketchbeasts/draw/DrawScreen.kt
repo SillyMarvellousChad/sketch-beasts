@@ -48,7 +48,7 @@ fun DrawScreen(
                 Text("Clear")
             }
             Spacer(Modifier.weight(1f))
-            Button(onClick = onGo) {
+            Button(onClick = onGo, enabled = strokes.isNotEmpty()) {
                 Text("Go")
             }
         }

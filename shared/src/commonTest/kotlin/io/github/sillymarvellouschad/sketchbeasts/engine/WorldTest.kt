@@ -59,6 +59,32 @@ class WorldTest {
     }
 
     @Test
+    fun leftWallStopsAParticleMovingLeft() {
+        val config = PhysicsConfig(gravity = 0.0)
+        val world = World(groundY = farBelow, config = config, leftWall = 0.0)
+        val particle = world.addParticle(10.0, 0.0)
+        particle.setVelocity(-200.0, 0.0, config.stepSeconds)
+
+        world.runSteps(120) // 1 second: without the wall it would reach x = -190
+
+        assertEquals(0.0, particle.x, absoluteTolerance = 1e-9)
+        assertEquals(0.0, particle.velocityX(config.stepSeconds), absoluteTolerance = 1e-6)
+    }
+
+    @Test
+    fun rightWallStopsAParticleMovingRight() {
+        val config = PhysicsConfig(gravity = 0.0)
+        val world = World(groundY = farBelow, config = config, rightWall = 100.0)
+        val particle = world.addParticle(90.0, 0.0)
+        particle.setVelocity(200.0, 0.0, config.stepSeconds)
+
+        world.runSteps(120) // 1 second: without the wall it would reach x = 290
+
+        assertEquals(100.0, particle.x, absoluteTolerance = 1e-9)
+        assertEquals(0.0, particle.velocityX(config.stepSeconds), absoluteTolerance = 1e-6)
+    }
+
+    @Test
     fun fullyStiffSpringRestoresItsLengthInOneStep() {
         val world = World(groundY = farBelow, config = PhysicsConfig(gravity = 0.0))
         val a = Particle(0.0, 0.0)

@@ -15,21 +15,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import io.github.sillymarvellouschad.sketchbeasts.engine.SoftBody
+import io.github.sillymarvellouschad.sketchbeasts.creature.Creature
+import io.github.sillymarvellouschad.sketchbeasts.creature.buildCreature
+import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
 import io.github.sillymarvellouschad.sketchbeasts.engine.World
+import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 
-private const val BOX_SIZE = 60.0
 private const val GROUND_MARGIN = 24.0
 
+/** The creature starts with its feet halfway down the screen, so you see it fall. */
+private const val START_HEIGHT = 0.5
+
+/** How fast a tap throws the creature, in dp per second. */
+private const val FLING_SPEED = 700.0
+
 /**
- * A sandbox for trying out the physics engine: squishy boxes fall onto the ground,
- * and tapping drops another one where you tapped.
+ * Brings the player's [strokes] to life: the drawing becomes a soft-body creature that
+ * drops onto the ground. Tapping flings it towards your finger.
  */
 @Composable
-fun PlaygroundScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun PlaygroundScreen(strokes: List<InkStroke>, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
@@ -39,7 +52,7 @@ fun PlaygroundScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             OutlinedButton(onClick = onBack) {
                 Text("Back")
             }
-            Text("Physics test: tap to drop a box")
+            Text("Tap to fling your beast")
         }
         BoxWithConstraints(
             modifier = Modifier
@@ -49,37 +62,44 @@ fun PlaygroundScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         ) {
             val width = maxWidth.value.toDouble()
             val groundY = maxHeight.value.toDouble() - GROUND_MARGIN
-            val world = remember(width, groundY) { startingWorld(width, groundY) }
+            val (world, creature) = remember(strokes, width, groundY) {
+                val creature = buildCreature(strokes, centerX = width / 2, bottomY = groundY * START_HEIGHT)
+                World(groundY, leftWall = 0.0, rightWall = width).apply { add(creature.body) } to creature
+            }
 
             PhysicsView(
                 world = world,
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(world) {
+                    .pointerInput(creature) {
                         detectTapGestures { tap ->
-                            val x = tap.x / density.toDouble()
-                            val y = tap.y / density.toDouble()
-                            world.add(box(centerX = x, centerY = y, stiffness = 0.3))
+                            creature.fling(
+                                towardX = tap.x / density.toDouble(),
+                                towardY = tap.y / density.toDouble(),
+                                speed = FLING_SPEED,
+                                stepSeconds = world.config.stepSeconds,
+                            )
                         }
                     },
-            )
+            ) {
+                drawCreature(creature)
+            }
         }
     }
 }
 
-/** Three boxes, from stiff to wobbly, dropped from different heights. */
-private fun startingWorld(width: Double, groundY: Double): World = World(groundY).apply {
-    add(box(centerX = width * 0.25, centerY = 60.0, stiffness = 0.9))
-    add(box(centerX = width * 0.50, centerY = 140.0, stiffness = 0.3))
-    add(box(centerX = width * 0.75, centerY = 220.0, stiffness = 0.08))
+/** Draws the creature's strokes as smooth ink lines through its particles. */
+private fun DrawScope.drawCreature(creature: Creature) {
+    val ink = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+    for (chain in creature.inkChains) {
+        val path = Path().apply {
+            val start = toScreen(chain.first())
+            moveTo(start.x, start.y)
+            for (particle in chain.drop(1)) {
+                val point = toScreen(particle)
+                lineTo(point.x, point.y)
+            }
+        }
+        drawPath(path, INK_COLOR, style = ink)
+    }
 }
-
-private fun box(centerX: Double, centerY: Double, stiffness: Double): SoftBody = SoftBody.grid(
-    left = centerX - BOX_SIZE / 2,
-    top = centerY - BOX_SIZE / 2,
-    width = BOX_SIZE,
-    height = BOX_SIZE,
-    columns = 4,
-    rows = 4,
-    stiffness = stiffness,
-)

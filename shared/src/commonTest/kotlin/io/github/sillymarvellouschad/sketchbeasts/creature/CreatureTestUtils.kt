@@ -9,6 +9,18 @@ import io.github.sillymarvellouschad.sketchbeasts.engine.SoftBody
 internal fun stroke(vararg points: Pair<Float, Float>): InkStroke =
     InkStroke(points.map { (x, y) -> Offset(x, y) })
 
+/**
+ * A wave that travels round the body: each muscle group squeezes an eighth of a cycle
+ * after the one before it (or before, if [reversed]), 1.5 times a second.
+ */
+internal fun waveGait(strength: Double, reversed: Boolean = false): Gait = Gait(
+    cyclesPerSecond = 1.5,
+    rhythms = List(Gait.MUSCLE_GROUPS) { group ->
+        val phase = group / Gait.MUSCLE_GROUPS.toDouble()
+        Rhythm(phase = if (reversed) -phase else phase, strength = strength)
+    },
+)
+
 /** True if every particle can reach every other particle by following springs. */
 internal fun isConnected(body: SoftBody): Boolean {
     if (body.particles.isEmpty()) return false

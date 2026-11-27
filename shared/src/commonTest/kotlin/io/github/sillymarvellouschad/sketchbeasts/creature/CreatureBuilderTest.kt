@@ -2,12 +2,14 @@ package io.github.sillymarvellouschad.sketchbeasts.creature
 
 import androidx.compose.ui.geometry.Offset
 import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
+import io.github.sillymarvellouschad.sketchbeasts.engine.Particle
 import io.github.sillymarvellouschad.sketchbeasts.engine.World
 import io.github.sillymarvellouschad.sketchbeasts.engine.distance
 import io.github.sillymarvellouschad.sketchbeasts.engine.runSteps
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -130,6 +132,44 @@ class CreatureBuilderTest {
         // If the legs buckled, the beast would be sitting on its belly.
         val height = creature.body.particles.maxOf { it.y } - creature.body.particles.minOf { it.y }
         assertTrue(height >= 0.8 * drawnHeight, "beast is $height tall, drawn $drawnHeight tall")
+    }
+
+    @Test
+    fun separatePiecesDontFoldUpAroundTheCore() {
+        // Two legs and a tail that don't touch each other: three separate pieces.
+        val pieces = listOf(
+            stroke(560f to 1440f, 530f to 1550f, 500f to 1660f),
+            stroke(790f to 1440f, 820f to 1550f, 850f to 1660f),
+            stroke(420f to 1270f, 300f to 1180f, 240f to 1060f),
+        )
+        val world = World(groundY = 400.0)
+        val creature = buildCreature(pieces, centerX = 200.0, bottomY = 200.0)
+        val ink = creature.inkChains.flatten()
+        val drawnPositions = ink.map { it.x to it.y }
+        world.add(creature.body)
+
+        world.runSteps(360) // 3 seconds
+
+        // Joined only through the core, the pieces swing round it like a hinge and fold into a heap.
+        // (Height alone can't tell that apart from the creature simply toppling onto its side,
+        // so this compares the distances between every pair of ink particles instead.)
+        val change = averageShapeChange(drawnPositions, ink)
+        assertTrue(change < 0.15, "distances between particles changed by ${(change * 100).toInt()}% on average")
+    }
+
+    /** How much the distances between particles changed, on average, as a fraction (0.1 = 10%). */
+    private fun averageShapeChange(before: List<Pair<Double, Double>>, after: List<Particle>): Double {
+        var total = 0.0
+        var pairs = 0
+        for (i in before.indices) {
+            for (j in i + 1 until before.size) {
+                val was = hypot(before[j].first - before[i].first, before[j].second - before[i].second)
+                if (was < 1e-6) continue
+                total += abs(distance(after[i], after[j]) - was) / was
+                pairs++
+            }
+        }
+        return total / pairs
     }
 
     @Test

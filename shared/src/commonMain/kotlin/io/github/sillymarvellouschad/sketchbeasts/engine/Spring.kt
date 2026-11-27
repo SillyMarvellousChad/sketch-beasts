@@ -7,8 +7,14 @@ import kotlin.math.sqrt
  *
  * [stiffness] goes from 0 (does nothing) to 1 (fixes the whole error at once).
  * Lower values make squishier bodies.
+ *
+ * Muscles change [restLength] while the world runs, which is how creatures move.
  */
-class Spring(val a: Particle, val b: Particle, val restLength: Double, val stiffness: Double) {
+class Spring(val a: Particle, val b: Particle, restLength: Double, val stiffness: Double) {
+
+    /** The length this spring tries to keep. Muscles change it to squeeze and stretch. */
+    var restLength: Double = restLength
+        internal set
 
     /**
      * Moves both ends towards (or away from) each other to shrink the gap between

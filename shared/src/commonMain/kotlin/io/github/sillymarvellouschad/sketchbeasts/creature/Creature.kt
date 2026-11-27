@@ -14,8 +14,26 @@ private const val CORE_RADIUS = 1.0
  * @property inkChains the player's strokes as chains of particles, in drawing order,
  *   used to draw the creature's ink lines.
  * @property core the hidden particle in the middle that every ink particle is joined to.
+ * @property muscles the springs that can squeeze and stretch.
  */
-class Creature(val body: SoftBody, val inkChains: List<List<Particle>>, val core: Particle) {
+class Creature(
+    val body: SoftBody,
+    val inkChains: List<List<Particle>>,
+    val core: Particle,
+    val muscles: List<Muscle>,
+) {
+
+    /**
+     * Sets every muscle's length for the moment [timeSeconds], following its group's
+     * rhythm in [gait]. Call it before every physics step to make the creature move.
+     */
+    fun flex(gait: Gait, timeSeconds: Double) {
+        for (muscle in muscles) {
+            val rhythm = gait.rhythms[muscle.group]
+            val stretch = rhythm.strength * smoothWave(timeSeconds * gait.cyclesPerSecond + rhythm.phase)
+            muscle.spring.restLength = muscle.relaxedLength * (1.0 + stretch)
+        }
+    }
 
     /**
      * Throws the whole creature at [speed] (units per second) from its [core] towards

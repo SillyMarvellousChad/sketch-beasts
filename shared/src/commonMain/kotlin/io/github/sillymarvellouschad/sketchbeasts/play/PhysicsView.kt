@@ -11,10 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import io.github.sillymarvellouschad.sketchbeasts.engine.FixedTimestep
-import io.github.sillymarvellouschad.sketchbeasts.engine.Particle
 import kotlinx.coroutines.isActive
 
 private const val NANOS_PER_SECOND = 1_000_000_000.0
@@ -51,7 +49,3 @@ fun PhysicsView(
         if (frame >= 0) draw()
     }
 }
-
-/** Where [particle] appears on screen, in pixels, before any camera move. One world unit is one dp. */
-internal fun DrawScope.toScreen(particle: Particle): Offset =
-    Offset(particle.x.toFloat() * density, particle.y.toFloat() * density)

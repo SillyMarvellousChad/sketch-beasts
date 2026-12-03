@@ -15,7 +15,9 @@ class GaitTrainerTest {
         stroke(80f to 65f, 95f to 115f),
     )
 
-    private fun trainer() = GaitTrainer(beast, seed = 2026)
+    private val shortRun = 480 // 4 seconds keeps these tests quick, even in a browser
+
+    private fun trainer() = GaitTrainer(beast, seed = 2026, trialSteps = shortRun)
 
     @Test
     fun attemptsAreNumberedInOrder() {
@@ -74,7 +76,7 @@ class GaitTrainerTest {
         val walker = trainer.newWalker(best.gait)
         val start = walker.creature.core.x
 
-        repeat(GaitTrainer.TRIAL_STEPS) { walker.step() }
+        repeat(shortRun) { walker.step() }
 
         assertEquals(best.distance, walker.creature.core.x - start)
     }
@@ -108,8 +110,8 @@ class GaitTrainerTest {
 
     @Test
     fun differentSeedsTryDifferentGaits() {
-        val a = GaitTrainer(beast, seed = 1)
-        val b = GaitTrainer(beast, seed = 2)
+        val a = GaitTrainer(beast, seed = 1, trialSteps = shortRun)
+        val b = GaitTrainer(beast, seed = 2, trialSteps = shortRun)
 
         val aGaits = List(6) { a.runAttempt().gait }
         val bGaits = List(6) { b.runAttempt().gait }

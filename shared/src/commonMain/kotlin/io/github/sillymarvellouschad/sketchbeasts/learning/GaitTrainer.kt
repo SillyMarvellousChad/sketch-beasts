@@ -14,7 +14,7 @@ data class Attempt(val number: Int, val gait: Gait, val distance: Double)
  * Teaches a drawing to walk.
  *
  * It tries a few sensible starting gaits, then keeps making small random changes to the
- * best gait so far. Each attempt drops a fresh copy of the creature, runs it for a few
+ * best gait so far. Each attempt drops a fresh copy of the creature, runs it for a while
  * seconds without drawing anything, and measures how far right it got. A tweak that
  * goes further becomes the new best. This is called **hill climbing**: always step
  * uphill, a little at a time.
@@ -24,7 +24,7 @@ data class Attempt(val number: Int, val gait: Gait, val distance: Double)
  *
  * @param strokes the player's drawing.
  */
-class GaitTrainer(private val strokes: List<InkStroke>, seed: Long) {
+class GaitTrainer(private val strokes: List<InkStroke>, seed: Long, private val trialSteps: Int = TRIAL_STEPS) {
 
     private val random = SeededRandom(seed)
     private var trial: Trial? = null
@@ -47,11 +47,11 @@ class GaitTrainer(private val strokes: List<InkStroke>, seed: Long) {
         var stepsLeft = maxSteps
         while (stepsLeft > 0) {
             val current = trial ?: startTrial(nextGait()).also { trial = it }
-            val steps = minOf(stepsLeft, TRIAL_STEPS - current.stepsDone)
+            val steps = minOf(stepsLeft, trialSteps - current.stepsDone)
             repeat(steps) { current.walker.step() }
             current.stepsDone += steps
             stepsLeft -= steps
-            if (current.stepsDone == TRIAL_STEPS) {
+            if (current.stepsDone == trialSteps) {
                 finished += finish(current)
                 trial = null
             }
@@ -60,18 +60,18 @@ class GaitTrainer(private val strokes: List<InkStroke>, seed: Long) {
     }
 
     /** Finishes the attempt in progress, or runs a whole new one, and returns it. */
-    fun runAttempt(): Attempt = work(TRIAL_STEPS - (trial?.stepsDone ?: 0)).single()
+    fun runAttempt(): Attempt = work(trialSteps - (trial?.stepsDone ?: 0)).single()
 
     /** How far right [gait] carries a fresh copy of the creature in one attempt. */
     fun evaluate(gait: Gait): Double {
         val trial = startTrial(gait)
-        repeat(TRIAL_STEPS) { trial.walker.step() }
+        repeat(trialSteps) { trial.walker.step() }
         return trial.distance
     }
 
     /**
      * A fresh copy of the creature, standing on flat ground at y = 0, ready to walk with
-     * [gait]. Every attempt starts like this, so running [TRIAL_STEPS] steps of it
+     * [gait]. Every attempt starts like this, so running [trialSteps] steps of it
      * replays an attempt exactly.
      */
     fun newWalker(gait: Gait): Walker {
@@ -135,8 +135,11 @@ class GaitTrainer(private val strokes: List<InkStroke>, seed: Long) {
         /** Strongest muscle stretch allowed, as a fraction of its relaxed length. */
         const val STRONGEST = 0.45
 
-        /** Each attempt runs for this many physics steps: 4 seconds of simulated time. */
-        const val TRIAL_STEPS = 480
+        /**
+         * Each attempt runs for this many physics steps: 16 seconds of simulated time.
+         * Shorter attempts teach quick lunges that stall or roll back soon afterwards.
+         */
+        const val TRIAL_STEPS = 1920
 
         private const val CHANCE_TO_TWEAK = 0.5
         private const val BEAT_TWEAK = 0.2

@@ -1,18 +1,28 @@
 package io.github.sillymarvellouschad.sketchbeasts.engine
 
+import kotlin.math.sqrt
+
 /**
- * Everything that moves, plus a flat ground at [groundY] and optional side walls at
- * [leftWall] and [rightWall] (none by default).
+ * Everything that moves, plus the [ground] and optional side walls at [leftWall] and
+ * [rightWall] (none by default).
  *
  * Coordinates work like the screen: x grows to the right and y grows *downwards*,
  * so gravity is positive and the ground is the largest y anything can reach.
  */
 class World(
-    val groundY: Double,
+    val ground: Ground,
     val config: PhysicsConfig = PhysicsConfig(),
     val leftWall: Double = Double.NEGATIVE_INFINITY,
     val rightWall: Double = Double.POSITIVE_INFINITY,
 ) {
+
+    /** A world with flat ground at [groundY]. */
+    constructor(
+        groundY: Double,
+        config: PhysicsConfig = PhysicsConfig(),
+        leftWall: Double = Double.NEGATIVE_INFINITY,
+        rightWall: Double = Double.POSITIVE_INFINITY,
+    ) : this(FlatGround(groundY), config, leftWall, rightWall)
 
     private val allParticles = mutableListOf<Particle>()
     private val allSprings = mutableListOf<Spring>()
@@ -56,9 +66,15 @@ class World(
     /** Puts anything that went through the ground or a wall back on its surface. */
     private fun keepInside() {
         for (particle in allParticles) {
-            if (particle.y > groundY) particle.y = groundY
             if (particle.x < leftWall) particle.x = leftWall
             if (particle.x > rightWall) particle.x = rightWall
+            val depth = particle.y - ground.heightAt(particle.x)
+            if (depth > 0.0) {
+                // Push out at a right angle to the slope, so slopes make things slide downhill.
+                val slope = ground.slopeAt(particle.x)
+                particle.x += slope * depth / (1.0 + slope * slope)
+                particle.y = ground.heightAt(particle.x)
+            }
         }
     }
 
@@ -70,16 +86,28 @@ class World(
         }
     }
 
-    /** Particles touching the ground stop falling and lose most of their sideways speed. */
+    /**
+     * Particles touching the ground stop moving into it and lose most of their speed
+     * along it. On a slope, "into" and "along" are tilted to match the slope.
+     */
     private fun applyGroundContact() {
         for (particle in allParticles) {
+            val groundY = ground.heightAt(particle.x)
             if (particle.y < groundY) continue // in the air
-
             particle.y = groundY
-            if (particle.previousY < groundY) particle.previousY = groundY // cancel the downward speed
 
-            val slide = particle.x - particle.previousX
-            particle.previousX = particle.x - slide * (1.0 - config.groundFriction)
+            val slope = ground.slopeAt(particle.x)
+            val length = sqrt(1.0 + slope * slope)
+            val alongX = 1.0 / length
+            val alongY = slope / length
+
+            val moveX = particle.x - particle.previousX
+            val moveY = particle.y - particle.previousY
+            val along = (moveX * alongX + moveY * alongY) * (1.0 - config.groundFriction)
+            val into = minOf(0.0, moveY * alongX - moveX * alongY) // only keep movement away from the ground
+
+            particle.previousX = particle.x - (along * alongX - into * alongY)
+            particle.previousY = particle.y - (along * alongY + into * alongX)
         }
     }
 }

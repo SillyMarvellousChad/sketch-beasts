@@ -18,7 +18,7 @@ class LearningDeterminismTest {
             stroke(20f to 60f, 5f to 110f),
             stroke(80f to 65f, 95f to 115f),
         )
-        val trainer = GaitTrainer(beast, seed = 2026)
+        val trainer = GaitTrainer(beast, seed = 2026, trialSteps = 480)
 
         val distances = List(15) { trainer.runAttempt().distance }
 

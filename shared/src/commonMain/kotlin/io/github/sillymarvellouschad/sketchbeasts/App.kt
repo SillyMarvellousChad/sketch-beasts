@@ -13,10 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.sillymarvellouschad.sketchbeasts.draw.DrawScreen
 import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
-import io.github.sillymarvellouschad.sketchbeasts.play.PlaygroundScreen
+import io.github.sillymarvellouschad.sketchbeasts.play.LearnScreen
 
 /** The screens of the game. */
-private enum class Screen { Draw, Playground }
+private enum class Screen { Draw, Learn }
 
 @Composable
 @Preview
@@ -31,10 +31,10 @@ fun App() {
         when (screen) {
             Screen.Draw -> DrawScreen(
                 strokes = strokes,
-                onGo = { screen = Screen.Playground },
+                onGo = { screen = Screen.Learn },
                 modifier = screenModifier,
             )
-            Screen.Playground -> PlaygroundScreen(
+            Screen.Learn -> LearnScreen(
                 strokes = strokes,
                 onBack = { screen = Screen.Draw },
                 modifier = screenModifier,

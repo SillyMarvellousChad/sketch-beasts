@@ -13,40 +13,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.engine.FixedTimestep
 import io.github.sillymarvellouschad.sketchbeasts.engine.Particle
-import io.github.sillymarvellouschad.sketchbeasts.engine.World
-import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import kotlinx.coroutines.isActive
 
 private const val NANOS_PER_SECOND = 1_000_000_000.0
 
 /**
- * Runs [world] in real time. Each fixed step calls [stepWorld] (normally just
- * `world.step()`, but a walker also flexes muscles first). Each frame it draws the
- * ground, then calls [drawBodies] to draw whatever lives in the world.
- *
- * One world unit is drawn as one dp, so things look the same size on every screen.
+ * Runs a simulation in real time: [onStep] is called once per fixed step of
+ * [stepSeconds], however fast the screen redraws, and [draw] is called every frame.
  */
 @Composable
 fun PhysicsView(
-    world: World,
+    stepSeconds: Double,
+    onStep: () -> Unit,
     modifier: Modifier = Modifier,
-    stepWorld: () -> Unit = { world.step() },
-    drawBodies: DrawScope.() -> Unit,
+    draw: DrawScope.() -> Unit,
 ) {
     // Counts frames. The Canvas reads it, so every new frame triggers a redraw.
     var frame by remember { mutableLongStateOf(0L) }
-    // The frame loop below starts once, so it always calls the newest stepWorld.
-    val latestStepWorld by rememberUpdatedState(stepWorld)
+    // The frame loop below starts once, so it always calls the newest onStep.
+    val latestOnStep by rememberUpdatedState(onStep)
 
-    LaunchedEffect(world) {
-        val timestep = FixedTimestep(world.config.stepSeconds)
+    LaunchedEffect(stepSeconds) {
+        val timestep = FixedTimestep(stepSeconds)
         var lastFrameNanos = withFrameNanos { it }
         while (isActive) {
             withFrameNanos { frameNanos ->
-                timestep.advance((frameNanos - lastFrameNanos) / NANOS_PER_SECOND) { latestStepWorld() }
+                timestep.advance((frameNanos - lastFrameNanos) / NANOS_PER_SECOND) { latestOnStep() }
                 lastFrameNanos = frameNanos
                 frame++
             }
@@ -54,14 +48,10 @@ fun PhysicsView(
     }
 
     Canvas(modifier = modifier.clipToBounds()) {
-        if (frame >= 0) {
-            val groundY = world.groundY.toFloat() * density
-            drawLine(INK_COLOR, Offset(0f, groundY), Offset(size.width, groundY), strokeWidth = 3.dp.toPx())
-            drawBodies()
-        }
+        if (frame >= 0) draw()
     }
 }
 
-/** Where [particle] appears on screen, in pixels. */
+/** Where [particle] appears on screen, in pixels, before any camera move. One world unit is one dp. */
 internal fun DrawScope.toScreen(particle: Particle): Offset =
     Offset(particle.x.toFloat() * density, particle.y.toFloat() * density)

@@ -1,0 +1,11 @@
+# Changes to detekt's default rules. Everything not listed here uses the default.
+
+naming:
+  FunctionNaming:
+    # Compose functions are named like classes (DrawScreen), which Compose expects.
+    ignoreAnnotated: ['Composable']
+
+style:
+  MaxLineLength:
+    # Match ktlint's official style, so the two checkers agree.
+    maxLineLength: 140

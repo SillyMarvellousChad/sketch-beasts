@@ -9,8 +9,10 @@ import io.github.sillymarvellouschad.sketchbeasts.engine.Spring
  * @property group which of the [Gait.MUSCLE_GROUPS] groups it belongs to, so it follows
  *   that group's [Rhythm].
  */
-class Muscle(val spring: Spring, val group: Int) {
-
+class Muscle(
+    val spring: Spring,
+    val group: Int,
+) {
     /** The spring's length when the muscle is relaxed. */
     internal val relaxedLength: Double = spring.restLength
 }
@@ -23,9 +25,14 @@ class Muscle(val spring: Spring, val group: Int) {
  * It only compares numbers (no angles or `atan2`), so every platform puts every
  * muscle in exactly the same group.
  */
-internal fun directionGroup(dx: Double, dy: Double): Int = when {
-    dx >= 0 && dy >= 0 -> if (dx >= dy) 0 else 1
-    dx < 0 && dy >= 0 -> if (dy >= -dx) 2 else 3
-    dx < 0 -> if (-dx >= -dy) 4 else 5
-    else -> if (-dy >= dx) 6 else 7
-}
+@Suppress("MagicNumber") // 0 to 7 are the group numbers described above.
+internal fun directionGroup(
+    dx: Double,
+    dy: Double,
+): Int =
+    when {
+        dx >= 0 && dy >= 0 -> if (dx >= dy) 0 else 1
+        dx < 0 && dy >= 0 -> if (dy >= -dx) 2 else 3
+        dx < 0 -> if (-dx >= -dy) 4 else 5
+        else -> if (-dy >= dx) 6 else 7
+    }

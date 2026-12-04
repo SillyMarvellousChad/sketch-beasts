@@ -1,5 +1,8 @@
 package io.github.sillymarvellouschad.sketchbeasts.engine
 
+/** How many physics steps make one second. */
+private const val STEPS_PER_SECOND = 120.0
+
 /**
  * Settings shared by everything in a [World].
  *
@@ -13,7 +16,7 @@ package io.github.sillymarvellouschad.sketchbeasts.engine
  *   loses each step: 0 is ice, 1 is glue. High grip is what lets creatures crawl.
  */
 data class PhysicsConfig(
-    val stepSeconds: Double = 1.0 / 120.0,
+    val stepSeconds: Double = 1.0 / STEPS_PER_SECOND,
     val gravity: Double = 980.0,
     val iterations: Int = 8,
     val groundFriction: Double = 0.8,

@@ -25,6 +25,8 @@ jobs:
           distribution: zulu
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+      - name: Check the code style
+        run: ./gradlew --continue ktlintCheck detekt
       - name: Run the shared tests
         run: ./gradlew --continue :shared:jvmTest :shared:testAndroidHostTest :shared:wasmJsTest :shared:jsTest
       - name: Build the apps

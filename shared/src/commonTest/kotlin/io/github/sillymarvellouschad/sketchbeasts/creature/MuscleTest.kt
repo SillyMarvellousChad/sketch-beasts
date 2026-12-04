@@ -8,22 +8,22 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class MuscleTest {
-
     private val square = stroke(0f to 0f, 100f to 0f, 100f to 100f, 0f to 100f, 0f to 0f)
 
     @Test
     fun directionGroupsGoClockwiseFromTheRightInEighths() {
         // Screen coordinates: y grows downwards, so "clockwise" goes right → down → left → up.
-        val expected = listOf(
-            (10.0 to 3.0) to 0, // right, a little down
-            (3.0 to 10.0) to 1, // down, a little right
-            (-3.0 to 10.0) to 2, // down, a little left
-            (-10.0 to 3.0) to 3, // left, a little down
-            (-10.0 to -3.0) to 4, // left, a little up
-            (-3.0 to -10.0) to 5, // up, a little left
-            (3.0 to -10.0) to 6, // up, a little right
-            (10.0 to -3.0) to 7, // right, a little up
-        )
+        val expected =
+            listOf(
+                (10.0 to 3.0) to 0, // right, a little down
+                (3.0 to 10.0) to 1, // down, a little right
+                (-3.0 to 10.0) to 2, // down, a little left
+                (-10.0 to 3.0) to 3, // left, a little down
+                (-10.0 to -3.0) to 4, // left, a little up
+                (-3.0 to -10.0) to 5, // up, a little left
+                (3.0 to -10.0) to 6, // up, a little right
+                (10.0 to -3.0) to 7, // right, a little up
+            )
         for ((offset, group) in expected) {
             assertEquals(group, directionGroup(offset.first, offset.second), "offset $offset")
         }
@@ -48,7 +48,24 @@ class MuscleTest {
         val creature = buildCreature(listOf(square), centerX = 0.0, bottomY = 0.0)
         val baseLengths = creature.muscles.map { it.spring.restLength }
         // Group 0 squeezes at the peak of its wave, every other group is relaxed.
-        val gait = Gait(cyclesPerSecond = 1.0, rhythms = List(Gait.MUSCLE_GROUPS) { Rhythm(phase = 0.25, strength = if (it == 0) 0.2 else 0.0) })
+        val gait =
+            Gait(
+                cyclesPerSecond = 1.0,
+                rhythms =
+                    List(Gait.MUSCLE_GROUPS) {
+                        Rhythm(
+                            phase = 0.25,
+                            strength =
+                                if (it ==
+                                    0
+                                ) {
+                                    0.2
+                                } else {
+                                    0.0
+                                },
+                        )
+                    },
+            )
 
         creature.flex(gait, timeSeconds = 0.0) // wave(0 × 1 + 0.25) = 1
 

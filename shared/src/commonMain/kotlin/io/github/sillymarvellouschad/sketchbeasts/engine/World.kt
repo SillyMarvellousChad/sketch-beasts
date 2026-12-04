@@ -15,7 +15,6 @@ class World(
     val leftWall: Double = Double.NEGATIVE_INFINITY,
     val rightWall: Double = Double.POSITIVE_INFINITY,
 ) {
-
     /** A world with flat ground at [groundY]. */
     constructor(
         groundY: Double,

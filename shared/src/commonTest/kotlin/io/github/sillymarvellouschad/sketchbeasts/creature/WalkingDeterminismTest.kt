@@ -12,14 +12,14 @@ import kotlin.test.assertEquals
  * every platform.
  */
 class WalkingDeterminismTest {
-
     @Test
     fun aWalkingCreatureMovesBitForBitTheSameOnEveryPlatform() {
-        val strokes = listOf(
-            stroke(0f to 0f, 90f to 10f, 100f to 70f, 10f to 60f, 0f to 0f), // a lumpy body
-            stroke(20f to 60f, 5f to 110f), // leg
-            stroke(80f to 65f, 95f to 115f), // leg
-        )
+        val strokes =
+            listOf(
+                stroke(0f to 0f, 90f to 10f, 100f to 70f, 10f to 60f, 0f to 0f), // a lumpy body
+                stroke(20f to 60f, 5f to 110f), // leg
+                stroke(80f to 65f, 95f to 115f), // leg
+            )
         val world = World(groundY = 400.0)
         val creature = buildCreature(strokes, centerX = 200.0, bottomY = 400.0)
         world.add(creature.body)

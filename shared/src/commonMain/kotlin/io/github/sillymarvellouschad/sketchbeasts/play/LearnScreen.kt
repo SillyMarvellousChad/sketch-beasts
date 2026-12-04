@@ -59,6 +59,9 @@ private const val SHORTEST_REPLAY_STEPS = 480
 /** After a replay finishes, it holds still this many steps (1 second) before starting again. */
 private const val HOLD_STEPS = 120
 
+/** Tenths in one metre, for showing distances with one decimal place. */
+private const val TENTHS_PER_METRE = 10
+
 /** Space below the ground for the distance labels. */
 private val GROUND_MARGIN = 40.dp
 
@@ -120,34 +123,41 @@ fun LearnScreen(
         PhysicsView(
             stepSeconds = replay.walker.world.config.stepSeconds,
             onStep = { replay.step() },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .background(PAPER_COLOR),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .background(PAPER_COLOR),
         ) {
             drawReplay(replay, best, textMeasurer)
         }
     }
 }
 
-private fun statusText(attemptCount: Int, best: Attempt?): String = when {
-    best == null -> "Learning to walk…"
-    attemptCount >= MAX_ATTEMPTS -> "Learned! Best ${metres(best.distance)}"
-    else -> "Attempt $attemptCount · best ${metres(best.distance)}"
-}
+private fun statusText(
+    attemptCount: Int,
+    best: Attempt?,
+): String =
+    when {
+        best == null -> "Learning to walk…"
+        attemptCount >= MAX_ATTEMPTS -> "Learned! Best ${metres(best.distance)}"
+        else -> "Attempt $attemptCount · best ${metres(best.distance)}"
+    }
 
 /** A distance in world units as metres with one decimal place, like "3.1 m". */
 private fun metres(units: Double): String {
-    val tenths = (units / UNITS_PER_METRE * 10).roundToInt()
+    val tenths = (units / UNITS_PER_METRE * TENTHS_PER_METRE).roundToInt()
     val sign = if (tenths < 0) "-" else ""
-    return "$sign${abs(tenths) / 10}.${abs(tenths) % 10} m"
+    return "$sign${abs(tenths) / TENTHS_PER_METRE}.${abs(tenths) % TENTHS_PER_METRE} m"
 }
 
 /**
  * Plays the best attempt so far on a loop: a fresh creature walks for one attempt's
  * length, holds still for a moment, then starts again with the newest best gait. A better gait cuts a replay short.
  */
-private class Replay(private val trainer: GaitTrainer) {
+private class Replay(
+    private val trainer: GaitTrainer,
+) {
     var bestGait: Gait? = trainer.best?.gait
     private var playingGait: Gait = bestGait ?: RESTING
     var walker: Walker = trainer.newWalker(playingGait)
@@ -170,7 +180,11 @@ private class Replay(private val trainer: GaitTrainer) {
 }
 
 /** Draws the ground, metre markers, the best-distance flag and the creature, with the camera following it. */
-private fun DrawScope.drawReplay(replay: Replay, best: Attempt?, textMeasurer: TextMeasurer) {
+private fun DrawScope.drawReplay(
+    replay: Replay,
+    best: Attempt?,
+    textMeasurer: TextMeasurer,
+) {
     val creature = replay.walker.creature
     val halfWidth = size.width / 2 / density
     val leftEdge = creature.core.x - halfWidth

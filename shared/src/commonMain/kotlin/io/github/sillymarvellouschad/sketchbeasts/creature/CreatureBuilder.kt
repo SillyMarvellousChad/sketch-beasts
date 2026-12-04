@@ -61,9 +61,10 @@ fun buildCreature(
     minSpacing: Double = 8.0,
     stiffness: Double = DEFAULT_STIFFNESS,
 ): Creature {
-    val paths = strokes
-        .map { stroke -> stroke.points.map { Point(it.x.toDouble(), it.y.toDouble()) } }
-        .filter { it.size >= 2 }
+    val paths =
+        strokes
+            .map { stroke -> stroke.points.map { Point(it.x.toDouble(), it.y.toDouble()) } }
+            .filter { it.size >= 2 }
     require(paths.isNotEmpty()) { "A creature needs at least one stroke" }
 
     val placed = scaleAndPlace(paths, centerX, bottomY, targetSize)
@@ -73,10 +74,11 @@ fun buildCreature(
 
     val inkChains = placed.map { path -> resample(path, spacing).map { Particle(it.x, it.y) } }
     val inkParticles = inkChains.flatten()
-    val core = Particle(
-        x = inkParticles.sumOf { it.x } / inkParticles.size,
-        y = inkParticles.sumOf { it.y } / inkParticles.size,
-    )
+    val core =
+        Particle(
+            x = inkParticles.sumOf { it.x } / inkParticles.size,
+            y = inkParticles.sumOf { it.y } / inkParticles.size,
+        )
     val particles = inkParticles + core
 
     val springs = SpringSet(particles, stiffness)
@@ -85,29 +87,49 @@ fun buildCreature(
     springs.tieSeparatePieces(ignoring = core, reach = LINK_RADIUS_IN_SPACINGS * spacing)
     inkParticles.forEach { springs.join(core, it) }
 
-    val muscles = springs.all.map { spring ->
-        val middleX = (spring.a.x + spring.b.x) / 2
-        val middleY = (spring.a.y + spring.b.y) / 2
-        Muscle(spring, group = directionGroup(middleX - core.x, middleY - core.y))
-    }
+    val muscles =
+        springs.all.map { spring ->
+            val middleX = (spring.a.x + spring.b.x) / 2
+            val middleY = (spring.a.y + spring.b.y) / 2
+            Muscle(spring, group = directionGroup(middleX - core.x, middleY - core.y))
+        }
     return Creature(SoftBody(particles, springs.all), inkChains, core, muscles)
 }
 
-private data class Point(val x: Double, val y: Double)
+private data class Point(
+    val x: Double,
+    val y: Double,
+)
 
-private fun distanceBetween(ax: Double, ay: Double, bx: Double, by: Double): Double {
+private fun distanceBetween(
+    ax: Double,
+    ay: Double,
+    bx: Double,
+    by: Double,
+): Double {
     val dx = bx - ax
     val dy = by - ay
     return sqrt(dx * dx + dy * dy)
 }
 
-private fun distanceBetween(a: Point, b: Point) = distanceBetween(a.x, a.y, b.x, b.y)
+private fun distanceBetween(
+    a: Point,
+    b: Point,
+) = distanceBetween(a.x, a.y, b.x, b.y)
 
-private fun distanceBetween(a: Particle, b: Particle) = distanceBetween(a.x, a.y, b.x, b.y)
+private fun distanceBetween(
+    a: Particle,
+    b: Particle,
+) = distanceBetween(a.x, a.y, b.x, b.y)
 
 private fun lengthOf(path: List<Point>): Double = path.zipWithNext().sumOf { (a, b) -> distanceBetween(a, b) }
 
-private fun scaleAndPlace(paths: List<List<Point>>, centerX: Double, bottomY: Double, targetSize: Double): List<List<Point>> {
+private fun scaleAndPlace(
+    paths: List<List<Point>>,
+    centerX: Double,
+    bottomY: Double,
+    targetSize: Double,
+): List<List<Point>> {
     val all = paths.flatten()
     val minX = all.minOf { it.x }
     val maxX = all.maxOf { it.x }
@@ -122,7 +144,10 @@ private fun scaleAndPlace(paths: List<List<Point>>, centerX: Double, bottomY: Do
 }
 
 /** Points spaced evenly along [path], at least [spacing] apart, keeping both ends. */
-private fun resample(path: List<Point>, spacing: Double): List<Point> {
+private fun resample(
+    path: List<Point>,
+    spacing: Double,
+): List<Point> {
     val length = lengthOf(path)
     val gaps = max(1, floor(length / spacing + ROUNDING_SLACK).toInt())
     val step = length / gaps
@@ -144,13 +169,19 @@ private fun resample(path: List<Point>, spacing: Double): List<Point> {
 }
 
 /** Collects springs between [particles], never joining the same pair twice. */
-private class SpringSet(private val particles: List<Particle>, private val stiffness: Double) {
+private class SpringSet(
+    private val particles: List<Particle>,
+    private val stiffness: Double,
+) {
     val all = mutableListOf<Spring>()
     private val springByPair = mutableMapOf<Pair<Int, Int>, Spring>()
     private val indexOf = particles.withIndex().associate { (index, particle) -> particle to index }
 
     /** Joins [a] and [b] with a spring, unless they're the same particle or already joined. */
-    fun join(a: Particle, b: Particle) {
+    fun join(
+        a: Particle,
+        b: Particle,
+    ) {
         val i = indexOf.getValue(a)
         val j = indexOf.getValue(b)
         if (i == j) return
@@ -175,17 +206,24 @@ private class SpringSet(private val particles: List<Particle>, private val stiff
      * Springs touching [ignoring] (the core) don't count as joining pieces, because a
      * single shared point is just a hinge.
      */
-    fun tieSeparatePieces(ignoring: Particle, reach: Double) {
+    fun tieSeparatePieces(
+        ignoring: Particle,
+        reach: Double,
+    ) {
         val skip = indexOf.getValue(ignoring)
         val inkIndices = particles.indices.filter { it != skip }
         while (true) {
             val pieceOf = pieceLabels(skip)
             val mainPiece = pieceOf[inkIndices.first()]
-            val nearest = inkIndices
-                .filter { pieceOf[it] == mainPiece }
-                .flatMap { i -> inkIndices.filter { pieceOf[it] != mainPiece }.map { j -> Triple(i, j, distanceBetween(particles[i], particles[j])) } }
-                .minByOrNull { it.third }
-                ?: return // everything is already one piece
+            val nearest =
+                inkIndices
+                    .filter { pieceOf[it] == mainPiece }
+                    .flatMap { i ->
+                        inkIndices.filter { pieceOf[it] != mainPiece }.map { j ->
+                            Triple(i, j, distanceBetween(particles[i], particles[j]))
+                        }
+                    }.minByOrNull { it.third }
+                    ?: return // everything is already one piece
             val loosePiece = pieceOf[nearest.second]
             val bridgeLength = nearest.third + reach
 
@@ -200,6 +238,7 @@ private class SpringSet(private val particles: List<Particle>, private val stiff
     /** Labels each particle with its piece: particles joined by springs share a label. */
     private fun pieceLabels(skip: Int): IntArray {
         val parent = IntArray(particles.size) { it }
+
         fun root(i: Int): Int {
             var r = i
             while (parent[r] != r) r = parent[r]

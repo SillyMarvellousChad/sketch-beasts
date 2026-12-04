@@ -2,6 +2,12 @@ package io.github.sillymarvellouschad.sketchbeasts.creature
 
 import kotlin.math.floor
 
+/** Half of one cycle: the wave is above zero before this point and below zero after it. */
+private const val HALF_CYCLE = 0.5
+
+/** Makes each parabola peak at exactly 1, because 16 × ¼ × ¼ = 1. */
+private const val PEAK_SCALE = 16.0
+
 /**
  * A smooth up-and-down wave that repeats once per cycle, a lot like `sin`:
  * 0 at the start, 1 a quarter of the way through, 0 halfway, −1 at three quarters.
@@ -13,9 +19,9 @@ import kotlin.math.floor
  */
 internal fun smoothWave(cycles: Double): Double {
     val position = cycles - floor(cycles) // how far through the current cycle, 0 up to 1
-    return if (position < 0.5) {
-        16.0 * position * (0.5 - position) // the hump above zero
+    return if (position < HALF_CYCLE) {
+        PEAK_SCALE * position * (HALF_CYCLE - position) // the hump above zero
     } else {
-        -16.0 * (position - 0.5) * (1.0 - position) // the dip below zero
+        -PEAK_SCALE * (position - HALF_CYCLE) * (1.0 - position) // the dip below zero
     }
 }

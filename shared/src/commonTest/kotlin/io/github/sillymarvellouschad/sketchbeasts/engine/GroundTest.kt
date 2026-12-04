@@ -6,7 +6,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class GroundTest {
-
     @Test
     fun hillyGroundIsStraightBetweenItsPoints() {
         val ground = HillyGround(listOf(GroundPoint(0.0, 100.0), GroundPoint(10.0, 80.0), GroundPoint(20.0, 80.0)))

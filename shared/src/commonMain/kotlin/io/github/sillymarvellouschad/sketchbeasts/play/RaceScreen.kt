@@ -40,26 +40,36 @@ import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import kotlin.math.roundToInt
 
+/** Tenths in one second, for showing times with one decimal place. */
+private const val TENTHS_PER_SECOND = 10
+
 /** Space kept below the start of the course, so valleys stay on screen. */
 private val ROOM_BELOW_START = 120.dp
 
 /** What the top bar shows. It only changes ten times a second, however often the screen redraws. */
-private data class RaceStatus(val state: RaceState, val tenths: Int, val hopsLeft: Int, val percent: Int, val canHop: Boolean)
-
-private fun statusOf(race: Race) = RaceStatus(
-    state = race.state,
-    tenths = (race.seconds * 10).toInt(),
-    hopsLeft = race.hopsLeft,
-    percent = (race.progress * 100).toInt(),
-    canHop = race.canHop,
+private data class RaceStatus(
+    val state: RaceState,
+    val tenths: Int,
+    val hopsLeft: Int,
+    val percent: Int,
+    val canHop: Boolean,
 )
+
+private fun statusOf(race: Race) =
+    RaceStatus(
+        state = race.state,
+        tenths = (race.seconds * TENTHS_PER_SECOND).toInt(),
+        hopsLeft = race.hopsLeft,
+        percent = (race.progress * 100).toInt(),
+        canHop = race.canHop,
+    )
 
 /**
  * Races the player's creature along course number [courseNumber], walking with the
  * [gait] it learned. Tapping the paper, or the Hop button, makes it hop.
  *
  * @param bestSeconds the best time on this course so far, or null.
- * @param onFinished called with the time when the creature reaches the finish.
+ * @param onFinish called with the time when the creature reaches the finish.
  */
 @Composable
 fun RaceScreen(
@@ -67,7 +77,7 @@ fun RaceScreen(
     gait: Gait,
     courseNumber: Int,
     bestSeconds: Double?,
-    onFinished: (Double) -> Unit,
+    onFinish: (Double) -> Unit,
     onNextCourse: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -98,11 +108,12 @@ fun RaceScreen(
                     val wasRacing = race.state == RaceState.Racing
                     race.step()
                     status = statusOf(race)
-                    if (wasRacing) race.finishSeconds?.let(onFinished)
+                    if (wasRacing) race.finishSeconds?.let(onFinish)
                 },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(race) { detectTapGestures { race.hop() } },
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .pointerInput(race) { detectTapGestures { race.hop() } },
             ) {
                 drawRace(race, textMeasurer)
             }
@@ -136,11 +147,14 @@ private fun RaceResult(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text("Course $courseNumber")
-            Text(
-                text = if (status.state == RaceState.Finished) "Finished in ${tenthsText(status.tenths)}!" else "Time's up at ${status.percent}%",
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            if (bestSeconds != null) Text("Best time: ${tenthsText((bestSeconds * 10).toInt())}")
+            val headline =
+                if (status.state == RaceState.Finished) {
+                    "Finished in ${tenthsText(status.tenths)}!"
+                } else {
+                    "Time's up at ${status.percent}%"
+                }
+            Text(headline, style = MaterialTheme.typography.headlineSmall)
+            if (bestSeconds != null) Text("Best time: ${tenthsText((bestSeconds * TENTHS_PER_SECOND).toInt())}")
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onRaceAgain) {
                     Text("Race again")
@@ -154,10 +168,13 @@ private fun RaceResult(
 }
 
 /** A time given in tenths of a second, like "18.3 s". */
-private fun tenthsText(tenths: Int): String = "${tenths / 10}.${tenths % 10} s"
+private fun tenthsText(tenths: Int): String = "${tenths / TENTHS_PER_SECOND}.${tenths % TENTHS_PER_SECOND} s"
 
 /** Draws the hills, the metre marks, the start and finish flags and the creature. */
-private fun DrawScope.drawRace(race: Race, textMeasurer: TextMeasurer) {
+private fun DrawScope.drawRace(
+    race: Race,
+    textMeasurer: TextMeasurer,
+) {
     val ground = race.course.ground
     val halfWidth = size.width / 2 / density
     val leftEdge = race.creature.core.x - halfWidth
@@ -165,16 +182,22 @@ private fun DrawScope.drawRace(race: Race, textMeasurer: TextMeasurer) {
 
     fun onGround(x: Double) = Offset(x.toFloat() * density, ground.heightAt(x).toFloat() * density)
 
-    translate(left = size.width / 2 - race.creature.core.x.toFloat() * density, top = size.height - ROOM_BELOW_START.toPx()) {
-        val hills = Path().apply {
-            val start = onGround(leftEdge)
-            moveTo(start.x, start.y)
-            for (point in ground.points) {
-                if (point.x > leftEdge && point.x < rightEdge) lineTo(point.x.toFloat() * density, point.y.toFloat() * density)
+    translate(
+        left =
+            size.width / 2 - race.creature.core.x
+                .toFloat() * density,
+        top = size.height - ROOM_BELOW_START.toPx(),
+    ) {
+        val hills =
+            Path().apply {
+                val start = onGround(leftEdge)
+                moveTo(start.x, start.y)
+                for (point in ground.points) {
+                    if (point.x > leftEdge && point.x < rightEdge) lineTo(point.x.toFloat() * density, point.y.toFloat() * density)
+                }
+                val end = onGround(rightEdge)
+                lineTo(end.x, end.y)
             }
-            val end = onGround(rightEdge)
-            lineTo(end.x, end.y)
-        }
         drawPath(hills, INK_COLOR, style = Stroke(width = 3.dp.toPx()))
 
         val lastMetre = (race.course.length / UNITS_PER_METRE).roundToInt()

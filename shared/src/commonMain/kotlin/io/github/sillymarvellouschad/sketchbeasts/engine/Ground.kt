@@ -5,7 +5,6 @@ package io.github.sillymarvellouschad.sketchbeasts.engine
  * no caves or overhangs. Remember that y grows downwards, so a *smaller* y is *higher*.
  */
 interface Ground {
-
     /** The y of the ground's surface at [x]. */
     fun heightAt(x: Double): Double
 
@@ -14,33 +13,47 @@ interface Ground {
 }
 
 /** Flat ground at [y] that goes on forever. */
-class FlatGround(private val y: Double) : Ground {
+class FlatGround(
+    private val y: Double,
+) : Ground {
     override fun heightAt(x: Double): Double = y
+
     override fun slopeAt(x: Double): Double = 0.0
 }
 
 /** One corner of a [HillyGround]. */
-data class GroundPoint(val x: Double, val y: Double)
+data class GroundPoint(
+    val x: Double,
+    val y: Double,
+)
 
 /**
  * Ground made of straight slopes joining [points], which go from left to right. Beyond
  * the first and last points it carries on flat.
  */
-class HillyGround(val points: List<GroundPoint>) : Ground {
-
+class HillyGround(
+    val points: List<GroundPoint>,
+) : Ground {
     init {
         require(points.size >= 2) { "Hilly ground needs at least 2 points" }
         require(points.zipWithNext().all { (a, b) -> a.x < b.x }) { "Ground points must go from left to right" }
     }
 
-    override fun heightAt(x: Double): Double = when {
-        x <= points.first().x -> points.first().y
-        x >= points.last().x -> points.last().y
-        else -> {
-            val from = points[slopeStartingBefore(x)]
-            from.y + slopeAt(x) * (x - from.x)
+    override fun heightAt(x: Double): Double =
+        when {
+            x <= points.first().x -> {
+                points.first().y
+            }
+
+            x >= points.last().x -> {
+                points.last().y
+            }
+
+            else -> {
+                val from = points[slopeStartingBefore(x)]
+                from.y + slopeAt(x) * (x - from.x)
+            }
         }
-    }
 
     override fun slopeAt(x: Double): Double {
         if (x <= points.first().x || x >= points.last().x) return 0.0

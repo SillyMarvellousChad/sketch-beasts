@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FixedTimestepTest {
-
     @Test
     fun runsOneStepForEachWholeStepOfElapsedTime() {
         val timestep = FixedTimestep(stepSeconds = 0.25)

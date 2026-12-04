@@ -7,8 +7,10 @@ package io.github.sillymarvellouschad.sketchbeasts.engine
  * stable and repeatable when every step is the same length. This class collects real
  * time and hands it out in fixed [stepSeconds] chunks.
  */
-class FixedTimestep(val stepSeconds: Double, val maxStepsPerFrame: Int = 8) {
-
+class FixedTimestep(
+    val stepSeconds: Double,
+    val maxStepsPerFrame: Int = 8,
+) {
     private var leftoverSeconds = 0.0
 
     /**
@@ -18,7 +20,10 @@ class FixedTimestep(val stepSeconds: Double, val maxStepsPerFrame: Int = 8) {
      * If the app stalled (say the window was hidden), steps beyond [maxStepsPerFrame]
      * are thrown away so the game doesn't freeze trying to catch up.
      */
-    fun advance(frameSeconds: Double, step: () -> Unit) {
+    fun advance(
+        frameSeconds: Double,
+        step: () -> Unit,
+    ) {
         leftoverSeconds += frameSeconds
         var steps = 0
         while (leftoverSeconds >= stepSeconds && steps < maxStepsPerFrame) {

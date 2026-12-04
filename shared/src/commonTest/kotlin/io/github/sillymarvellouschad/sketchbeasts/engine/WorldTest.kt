@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class WorldTest {
-
     private val farBelow = 1_000_000.0
 
     @Test

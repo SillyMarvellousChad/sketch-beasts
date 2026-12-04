@@ -16,8 +16,11 @@ enum class RaceState { Racing, Finished, OutOfTime }
  *
  * Time is counted in physics steps, so a race takes the same time on a fast or slow device.
  */
-class Race(strokes: List<InkStroke>, gait: Gait, val course: Course) {
-
+class Race(
+    strokes: List<InkStroke>,
+    gait: Gait,
+    val course: Course,
+) {
     private val world = World(course.ground)
 
     /** The creature running the race. */

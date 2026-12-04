@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class WaveTest {
-
     @Test
     fun waveRisesToOneAQuarterOfTheWayThroughEachCycle() {
         assertEquals(0.0, smoothWave(0.0), absoluteTolerance = 1e-12)

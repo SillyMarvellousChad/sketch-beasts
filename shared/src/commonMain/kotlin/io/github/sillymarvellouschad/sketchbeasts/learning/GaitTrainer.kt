@@ -8,7 +8,11 @@ import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
 import io.github.sillymarvellouschad.sketchbeasts.engine.World
 
 /** One gait that was tried, and how far right it carried the creature, in world units. */
-data class Attempt(val number: Int, val gait: Gait, val distance: Double)
+data class Attempt(
+    val number: Int,
+    val gait: Gait,
+    val distance: Double,
+)
 
 /**
  * Teaches a drawing to walk.
@@ -24,8 +28,11 @@ data class Attempt(val number: Int, val gait: Gait, val distance: Double)
  *
  * @param strokes the player's drawing.
  */
-class GaitTrainer(private val strokes: List<InkStroke>, seed: Long, private val trialSteps: Int = TRIAL_STEPS) {
-
+class GaitTrainer(
+    private val strokes: List<InkStroke>,
+    seed: Long,
+    private val trialSteps: Int = TRIAL_STEPS,
+) {
     private val random = SeededRandom(seed)
     private var trial: Trial? = null
 
@@ -90,34 +97,40 @@ class GaitTrainer(private val strokes: List<InkStroke>, seed: Long, private val 
         return attempt
     }
 
-    private fun nextGait(): Gait =
-        if (attemptCount < STARTING_GAITS.size) STARTING_GAITS[attemptCount] else tweak(checkNotNull(best).gait)
+    private fun nextGait(): Gait = if (attemptCount < STARTING_GAITS.size) STARTING_GAITS[attemptCount] else tweak(checkNotNull(best).gait)
 
     /** A copy of [gait] where each setting has an even chance of being nudged a little. */
     private fun tweak(gait: Gait): Gait {
-        val beat = if (random.nextDouble() < CHANCE_TO_TWEAK) {
-            (gait.cyclesPerSecond * (1.0 + random.nextDouble(-BEAT_TWEAK, BEAT_TWEAK))).coerceIn(SLOWEST_BEAT, FASTEST_BEAT)
-        } else {
-            gait.cyclesPerSecond
-        }
-        val rhythms = gait.rhythms.map { rhythm ->
-            val phase = if (random.nextDouble() < CHANCE_TO_TWEAK) {
-                rhythm.phase + random.nextDouble(-PHASE_TWEAK, PHASE_TWEAK)
+        val beat =
+            if (random.nextDouble() < CHANCE_TO_TWEAK) {
+                (gait.cyclesPerSecond * (1.0 + random.nextDouble(-BEAT_TWEAK, BEAT_TWEAK))).coerceIn(SLOWEST_BEAT, FASTEST_BEAT)
             } else {
-                rhythm.phase
+                gait.cyclesPerSecond
             }
-            val strength = if (random.nextDouble() < CHANCE_TO_TWEAK) {
-                (rhythm.strength + random.nextDouble(-STRENGTH_TWEAK, STRENGTH_TWEAK)).coerceIn(0.0, STRONGEST)
-            } else {
-                rhythm.strength
+        val rhythms =
+            gait.rhythms.map { rhythm ->
+                val phase =
+                    if (random.nextDouble() < CHANCE_TO_TWEAK) {
+                        rhythm.phase + random.nextDouble(-PHASE_TWEAK, PHASE_TWEAK)
+                    } else {
+                        rhythm.phase
+                    }
+                val strength =
+                    if (random.nextDouble() < CHANCE_TO_TWEAK) {
+                        (rhythm.strength + random.nextDouble(-STRENGTH_TWEAK, STRENGTH_TWEAK)).coerceIn(0.0, STRONGEST)
+                    } else {
+                        rhythm.strength
+                    }
+                Rhythm(phase, strength)
             }
-            Rhythm(phase, strength)
-        }
         return Gait(beat, rhythms)
     }
 
     /** A creature being tried out with a gait. */
-    private class Trial(val gait: Gait, val walker: Walker) {
+    private class Trial(
+        val gait: Gait,
+        val walker: Walker,
+    ) {
         private val startX = walker.creature.core.x
         var stepsDone = 0
 
@@ -146,16 +159,21 @@ class GaitTrainer(private val strokes: List<InkStroke>, seed: Long, private val 
         private const val PHASE_TWEAK = 0.15
         private const val STRENGTH_TWEAK = 0.1
 
-        private fun wave(direction: Int) = Gait(
-            cyclesPerSecond = 1.5,
-            rhythms = List(Gait.MUSCLE_GROUPS) { group -> Rhythm(phase = direction * group / Gait.MUSCLE_GROUPS.toDouble(), strength = 0.3) },
-        )
+        private fun wave(direction: Int) =
+            Gait(
+                cyclesPerSecond = 1.5,
+                rhythms =
+                    List(
+                        Gait.MUSCLE_GROUPS,
+                    ) { group -> Rhythm(phase = direction * group / Gait.MUSCLE_GROUPS.toDouble(), strength = 0.3) },
+            )
 
         /** Sensible first guesses: a wave travelling round the body each way, and the whole body pulsing together. */
-        private val STARTING_GAITS = listOf(
-            wave(direction = 1),
-            wave(direction = -1),
-            Gait(cyclesPerSecond = 1.5, rhythms = List(Gait.MUSCLE_GROUPS) { Rhythm(phase = 0.0, strength = 0.3) }),
-        )
+        private val STARTING_GAITS =
+            listOf(
+                wave(direction = 1),
+                wave(direction = -1),
+                Gait(cyclesPerSecond = 1.5, rhythms = List(Gait.MUSCLE_GROUPS) { Rhythm(phase = 0.0, strength = 0.3) }),
+            )
     }
 }

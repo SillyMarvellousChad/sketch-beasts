@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class InkStrokeTest {
-
     @Test
     fun straightLineLengthIsDistanceBetweenEnds() {
         val stroke = InkStroke(listOf(Offset(0f, 0f), Offset(3f, 4f)))

@@ -8,7 +8,7 @@
 Your drawing turns into a wobbly jelly creature. Nobody tells it how to move: it tries
 different ways of wriggling, keeps what works, and gets better while you watch.
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 94% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 97% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
@@ -124,9 +124,9 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 1,233 | **94%** |
-| Platform code in `shared` | 35 | 3% |
-| Android, Desktop and Web launchers | 41 | 3% |
+| Shared by every platform (`shared/src/commonMain`) | 1,426 | **97%** |
+| Platform code in `shared` (the iOS entry point) | 4 | under 1% |
+| Android, Desktop and Web launchers | 42 | 3% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
 lines of Swift.
@@ -152,7 +152,7 @@ Android's tests run them on the computer's JVM.
 | `shared/src/commonMain/…/play` | The learning and race screens |
 | `androidApp`, `desktopApp`, `webApp`, `iosApp` | A small launcher for each platform |
 
-## Tests
+## Tests and code style
 
 ```shell
 ./gradlew :shared:jvmTest              # Desktop
@@ -162,7 +162,16 @@ Android's tests run them on the computer's JVM.
 ./gradlew :shared:iosSimulatorArm64Test   # iOS simulator (Mac only)
 ```
 
-GitHub runs all of them, and builds every app, on
+The code follows the official Kotlin style. Two tools check it: **ktlint** checks the
+layout, and **detekt** looks for problems such as unexplained numbers in the code. Their
+settings are in `.editorconfig` and `config/detekt/detekt.yml`.
+
+```shell
+./gradlew ktlintCheck detekt   # Check the style (both should report nothing)
+./gradlew ktlintFormat         # Fix the layout automatically
+```
+
+GitHub runs all of these, and builds every app, on
 [every push](https://github.com/SillyMarvellousChad/sketch-beasts/actions).
 
 ## Known limits

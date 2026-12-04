@@ -8,7 +8,10 @@ package io.github.sillymarvellouschad.sketchbeasts.engine
  * velocity. This trick is called **Verlet integration**, and it makes springs and
  * collisions simple and stable: to stop a particle, just make "before" equal "now".
  */
-class Particle(x: Double, y: Double) {
+class Particle(
+    x: Double,
+    y: Double,
+) {
     var x: Double = x
     var y: Double = y
 
@@ -22,7 +25,11 @@ class Particle(x: Double, y: Double) {
     fun velocityY(stepSeconds: Double): Double = (y - previousY) / stepSeconds
 
     /** Sets the particle moving at the given speed (units per second). */
-    fun setVelocity(velocityX: Double, velocityY: Double, stepSeconds: Double) {
+    fun setVelocity(
+        velocityX: Double,
+        velocityY: Double,
+        stepSeconds: Double,
+    ) {
         previousX = x - velocityX * stepSeconds
         previousY = y - velocityY * stepSeconds
     }

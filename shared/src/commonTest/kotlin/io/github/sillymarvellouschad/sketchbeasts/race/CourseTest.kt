@@ -7,7 +7,6 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class CourseTest {
-
     private val seeds = 1L..50L
 
     @Test

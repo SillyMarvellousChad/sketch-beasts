@@ -22,12 +22,14 @@ class Creature(
     val core: Particle,
     val muscles: List<Muscle>,
 ) {
-
     /**
      * Sets every muscle's length for the moment [timeSeconds], following its group's
      * rhythm in [gait]. Call it before every physics step to make the creature move.
      */
-    fun flex(gait: Gait, timeSeconds: Double) {
+    fun flex(
+        gait: Gait,
+        timeSeconds: Double,
+    ) {
         for (muscle in muscles) {
             val rhythm = gait.rhythms[muscle.group]
             val stretch = rhythm.strength * smoothWave(timeSeconds * gait.cyclesPerSecond + rhythm.phase)
@@ -40,7 +42,12 @@ class Creature(
      * the point ([towardX], [towardY]). Aiming at (or right next to) the core throws it
      * straight up.
      */
-    fun fling(towardX: Double, towardY: Double, speed: Double, stepSeconds: Double) {
+    fun fling(
+        towardX: Double,
+        towardY: Double,
+        speed: Double,
+        stepSeconds: Double,
+    ) {
         val dx = towardX - core.x
         val dy = towardY - core.y
         val distance = sqrt(dx * dx + dy * dy)

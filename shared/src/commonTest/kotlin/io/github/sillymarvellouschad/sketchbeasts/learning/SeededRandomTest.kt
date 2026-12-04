@@ -6,7 +6,6 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class SeededRandomTest {
-
     @Test
     fun sameSeedGivesTheSameNumbers() {
         val a = SeededRandom(seed = 42)

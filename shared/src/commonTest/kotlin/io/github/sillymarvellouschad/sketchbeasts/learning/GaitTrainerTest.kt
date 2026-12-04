@@ -7,13 +7,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class GaitTrainerTest {
-
     /** A lumpy body with two legs, like a player might draw. */
-    private val beast = listOf(
-        stroke(0f to 0f, 90f to 10f, 100f to 70f, 10f to 60f, 0f to 0f),
-        stroke(20f to 60f, 5f to 110f),
-        stroke(80f to 65f, 95f to 115f),
-    )
+    private val beast =
+        listOf(
+            stroke(0f to 0f, 90f to 10f, 100f to 70f, 10f to 60f, 0f to 0f),
+            stroke(20f to 60f, 5f to 110f),
+            stroke(80f to 65f, 95f to 115f),
+        )
 
     private val shortRun = 480 // 4 seconds keeps these tests quick, even in a browser
 

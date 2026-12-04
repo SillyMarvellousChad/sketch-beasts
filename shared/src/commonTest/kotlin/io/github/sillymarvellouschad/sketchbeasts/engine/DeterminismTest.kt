@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
  * every target, so if any platform's maths drifts by even one bit, it fails there.
  */
 class DeterminismTest {
-
     @Test
     fun physicsGivesBitForBitTheSameResultOnEveryPlatform() {
         val world = World(groundY = 200.0)

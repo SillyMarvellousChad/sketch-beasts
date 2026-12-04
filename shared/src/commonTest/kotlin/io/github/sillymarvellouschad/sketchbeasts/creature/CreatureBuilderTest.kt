@@ -17,7 +17,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class CreatureBuilderTest {
-
     /** A flat line 500 long. At target size 140 it shrinks to 140 long. */
     private val line = stroke(0f to 0f, 500f to 0f)
 
@@ -110,18 +109,20 @@ class CreatureBuilderTest {
     @Test
     fun aDrawnBeastStandsOnItsLegs() {
         // An oval body, two legs and a tail, like a player might draw.
-        val body = InkStroke(
-            (0..16).map { i ->
-                val angle = i / 16.0 * 2 * PI
-                Offset((672 + 250 * cos(angle)).toFloat(), (1300 + 150 * sin(angle)).toFloat())
-            },
-        )
-        val beast = listOf(
-            body,
-            stroke(560f to 1440f, 530f to 1550f, 500f to 1660f),
-            stroke(790f to 1440f, 820f to 1550f, 850f to 1660f),
-            stroke(420f to 1270f, 300f to 1180f, 240f to 1060f),
-        )
+        val body =
+            InkStroke(
+                (0..16).map { i ->
+                    val angle = i / 16.0 * 2 * PI
+                    Offset((672 + 250 * cos(angle)).toFloat(), (1300 + 150 * sin(angle)).toFloat())
+                },
+            )
+        val beast =
+            listOf(
+                body,
+                stroke(560f to 1440f, 530f to 1550f, 500f to 1660f),
+                stroke(790f to 1440f, 820f to 1550f, 850f to 1660f),
+                stroke(420f to 1270f, 300f to 1180f, 240f to 1060f),
+            )
         val world = World(groundY = 400.0)
         val creature = buildCreature(beast, centerX = 200.0, bottomY = 200.0)
         val drawnHeight = creature.body.particles.maxOf { it.y } - creature.body.particles.minOf { it.y }
@@ -137,11 +138,12 @@ class CreatureBuilderTest {
     @Test
     fun separatePiecesDontFoldUpAroundTheCore() {
         // Two legs and a tail that don't touch each other: three separate pieces.
-        val pieces = listOf(
-            stroke(560f to 1440f, 530f to 1550f, 500f to 1660f),
-            stroke(790f to 1440f, 820f to 1550f, 850f to 1660f),
-            stroke(420f to 1270f, 300f to 1180f, 240f to 1060f),
-        )
+        val pieces =
+            listOf(
+                stroke(560f to 1440f, 530f to 1550f, 500f to 1660f),
+                stroke(790f to 1440f, 820f to 1550f, 850f to 1660f),
+                stroke(420f to 1270f, 300f to 1180f, 240f to 1060f),
+            )
         val world = World(groundY = 400.0)
         val creature = buildCreature(pieces, centerX = 200.0, bottomY = 200.0)
         val ink = creature.inkChains.flatten()
@@ -158,7 +160,10 @@ class CreatureBuilderTest {
     }
 
     /** How much the distances between particles changed, on average, as a fraction (0.1 = 10%). */
-    private fun averageShapeChange(before: List<Pair<Double, Double>>, after: List<Particle>): Double {
+    private fun averageShapeChange(
+        before: List<Pair<Double, Double>>,
+        after: List<Particle>,
+    ): Double {
         var total = 0.0
         var pairs = 0
         for (i in before.indices) {

@@ -54,11 +54,12 @@ fun DrawScreen(
         }
         DrawingPad(
             strokes = strokes,
-            onStrokeFinished = { stroke -> strokes.add(stroke) },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .background(PAPER_COLOR),
+            onStrokeFinish = { stroke -> strokes.add(stroke) },
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .background(PAPER_COLOR),
         )
     }
 }

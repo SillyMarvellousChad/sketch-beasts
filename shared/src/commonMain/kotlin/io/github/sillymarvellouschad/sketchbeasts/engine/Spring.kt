@@ -10,8 +10,12 @@ import kotlin.math.sqrt
  *
  * Muscles change [restLength] while the world runs, which is how creatures move.
  */
-class Spring(val a: Particle, val b: Particle, restLength: Double, val stiffness: Double) {
-
+class Spring(
+    val a: Particle,
+    val b: Particle,
+    restLength: Double,
+    val stiffness: Double,
+) {
     /** The length this spring tries to keep. Muscles change it to squeeze and stretch. */
     var restLength: Double = restLength
         internal set
@@ -35,7 +39,11 @@ class Spring(val a: Particle, val b: Particle, restLength: Double, val stiffness
 
     companion object {
         /** A spring between [a] and [b] whose rest length is their current distance. */
-        fun between(a: Particle, b: Particle, stiffness: Double): Spring {
+        fun between(
+            a: Particle,
+            b: Particle,
+            stiffness: Double,
+        ): Spring {
             val dx = b.x - a.x
             val dy = b.y - a.y
             return Spring(a, b, restLength = sqrt(dx * dx + dy * dy), stiffness = stiffness)

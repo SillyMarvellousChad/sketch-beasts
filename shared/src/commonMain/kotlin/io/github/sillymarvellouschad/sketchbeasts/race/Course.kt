@@ -19,7 +19,10 @@ private const val HIGHEST_HILL = -120.0
 private const val DEEPEST_VALLEY = 60.0
 
 /** A race track: [ground] to cross, and the [length] a creature has to travel to finish. */
-class Course(val ground: HillyGround, val length: Double)
+class Course(
+    val ground: HillyGround,
+    val length: Double,
+)
 
 /**
  * Makes a hilly course from a [seed]. The same seed always makes the same course.

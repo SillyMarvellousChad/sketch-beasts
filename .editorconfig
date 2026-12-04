@@ -1,0 +1,17 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+# The style the Kotlin team recommends, checked by ktlint.
+ktlint_code_style = ktlint_official
+# Compose functions are named like classes (DrawScreen), which Compose expects.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+[*.{yml,yaml}]
+indent_size = 2

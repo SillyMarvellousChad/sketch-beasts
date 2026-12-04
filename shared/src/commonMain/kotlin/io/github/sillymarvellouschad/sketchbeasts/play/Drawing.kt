@@ -22,35 +22,40 @@ internal const val UNITS_PER_METRE = 100.0
 internal val LABEL_STYLE = TextStyle(color = INK_COLOR, fontSize = 11.sp)
 
 /** Where [particle] appears on screen, in pixels, before any camera move. One world unit is one dp. */
-internal fun DrawScope.toScreen(particle: Particle): Offset =
-    Offset(particle.x.toFloat() * density, particle.y.toFloat() * density)
+internal fun DrawScope.toScreen(particle: Particle): Offset = Offset(particle.x.toFloat() * density, particle.y.toFloat() * density)
 
 /** Draws the creature's strokes as smooth ink lines through its particles. */
 internal fun DrawScope.drawCreature(creature: Creature) {
     val ink = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
     for (chain in creature.inkChains) {
-        val path = Path().apply {
-            val start = toScreen(chain.first())
-            moveTo(start.x, start.y)
-            for (particle in chain.drop(1)) {
-                val point = toScreen(particle)
-                lineTo(point.x, point.y)
+        val path =
+            Path().apply {
+                val start = toScreen(chain.first())
+                moveTo(start.x, start.y)
+                for (particle in chain.drop(1)) {
+                    val point = toScreen(particle)
+                    lineTo(point.x, point.y)
+                }
             }
-        }
         drawPath(path, INK_COLOR, style = ink)
     }
 }
 
 /** A little flag labelled [label], on a pole standing at [foot]. */
-internal fun DrawScope.drawFlag(foot: Offset, label: String, textMeasurer: TextMeasurer) {
+internal fun DrawScope.drawFlag(
+    foot: Offset,
+    label: String,
+    textMeasurer: TextMeasurer,
+) {
     val poleTop = foot.y - 48.dp.toPx()
     drawLine(INK_COLOR, foot, Offset(foot.x, poleTop), strokeWidth = 2.dp.toPx())
-    val flag = Path().apply {
-        moveTo(foot.x, poleTop)
-        lineTo(foot.x + 18.dp.toPx(), poleTop + 7.dp.toPx())
-        lineTo(foot.x, poleTop + 14.dp.toPx())
-        close()
-    }
+    val flag =
+        Path().apply {
+            moveTo(foot.x, poleTop)
+            lineTo(foot.x + 18.dp.toPx(), poleTop + 7.dp.toPx())
+            lineTo(foot.x, poleTop + 14.dp.toPx())
+            close()
+        }
     drawPath(flag, INK_COLOR)
     drawLabel(textMeasurer, label, centreX = foot.x, top = poleTop - 16.dp.toPx())
 }
@@ -61,7 +66,12 @@ internal fun DrawScope.drawFlag(foot: Offset, label: String, textMeasurer: TextM
  * canvas edge, and with the camera moved far along that space can shrink to nothing,
  * wrapping "best" one letter per line.
  */
-internal fun DrawScope.drawLabel(textMeasurer: TextMeasurer, text: String, centreX: Float, top: Float) {
+internal fun DrawScope.drawLabel(
+    textMeasurer: TextMeasurer,
+    text: String,
+    centreX: Float,
+    top: Float,
+) {
     val layout = textMeasurer.measure(text, LABEL_STYLE)
     drawText(layout, topLeft = Offset(centreX - layout.size.width / 2f, top))
 }

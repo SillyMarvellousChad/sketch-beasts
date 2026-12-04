@@ -9,14 +9,19 @@ package io.github.sillymarvellouschad.sketchbeasts.creature
  * @property strength how far the muscles stretch and squeeze, as a fraction of their
  *   relaxed length: 0.2 means from 20% shorter to 20% longer.
  */
-data class Rhythm(val phase: Double, val strength: Double)
+data class Rhythm(
+    val phase: Double,
+    val strength: Double,
+)
 
 /**
  * How a creature moves: a rhythm for each of the [MUSCLE_GROUPS] muscle groups, all
  * beating [cyclesPerSecond] times a second. This is what the learning feature tunes.
  */
-data class Gait(val cyclesPerSecond: Double, val rhythms: List<Rhythm>) {
-
+data class Gait(
+    val cyclesPerSecond: Double,
+    val rhythms: List<Rhythm>,
+) {
     init {
         require(rhythms.size == MUSCLE_GROUPS) { "A gait needs one rhythm per muscle group ($MUSCLE_GROUPS)" }
     }

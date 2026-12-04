@@ -6,6 +6,10 @@ import androidx.compose.ui.window.ComposeViewport
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     ComposeViewport {
-        App()
+        App(startCode = beastInPageAddress())
     }
 }
+
+/** The beast in the page's address, as in `?beast=CODE`, or null if there isn't one. */
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun beastInPageAddress(): String? = js("new URLSearchParams(window.location.search).get('beast')")

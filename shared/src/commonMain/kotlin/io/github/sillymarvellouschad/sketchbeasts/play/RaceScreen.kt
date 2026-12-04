@@ -36,6 +36,8 @@ import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
 import io.github.sillymarvellouschad.sketchbeasts.race.Race
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceState
 import io.github.sillymarvellouschad.sketchbeasts.race.makeCourse
+import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
+import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import kotlin.math.roundToInt
@@ -68,6 +70,7 @@ private fun statusOf(race: Race) =
  * Races the player's creature along course number [courseNumber], walking with the
  * [gait] it learned. Tapping the paper, or the Hop button, makes it hop.
  *
+ * @param creatureCode the code of the beast, sent when the player shares a result.
  * @param bestSeconds the best time on this course so far, or null.
  * @param onFinish called with the time when the creature reaches the finish.
  */
@@ -75,6 +78,7 @@ private fun statusOf(race: Race) =
 fun RaceScreen(
     strokes: List<InkStroke>,
     gait: Gait,
+    creatureCode: String,
     courseNumber: Int,
     bestSeconds: Double?,
     onFinish: (Double) -> Unit,
@@ -120,6 +124,7 @@ fun RaceScreen(
             if (status.state != RaceState.Racing) {
                 RaceResult(
                     status = status,
+                    creatureCode = creatureCode,
                     courseNumber = courseNumber,
                     bestSeconds = bestSeconds,
                     onRaceAgain = { tries++ },
@@ -134,6 +139,7 @@ fun RaceScreen(
 @Composable
 private fun RaceResult(
     status: RaceStatus,
+    creatureCode: String,
     courseNumber: Int,
     bestSeconds: Double?,
     onRaceAgain: () -> Unit,
@@ -163,9 +169,21 @@ private fun RaceResult(
                     Text("Next course")
                 }
             }
+            ShareButton(message = { shareMessage(boastAbout(status, courseNumber), creatureCode) })
         }
     }
 }
+
+/** What sharing a race result says about it. */
+private fun boastAbout(
+    status: RaceStatus,
+    courseNumber: Int,
+): String =
+    if (status.state == RaceState.Finished) {
+        "My Sketch Beast finished course $courseNumber in ${tenthsText(status.tenths)}! Can yours beat it?"
+    } else {
+        "My Sketch Beast got ${status.percent}% of the way along course $courseNumber. Can yours do better?"
+    }
 
 /** A time given in tenths of a second, like "18.3 s". */
 private fun tenthsText(tenths: Int): String = "${tenths / TENTHS_PER_SECOND}.${tenths % TENTHS_PER_SECOND} s"

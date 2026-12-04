@@ -8,7 +8,7 @@
 Your drawing turns into a wobbly jelly creature. Nobody tells it how to move: it tries
 different ways of wriggling, keeps what works, and gets better while you watch.
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 97% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 94% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
@@ -26,6 +26,9 @@ shared between them.
 3. **Race it.** Press **Race** at any time. It walks the way it learned, over hills. Tap
    the paper or press **Hop** to help it. You get five hops and 60 seconds.
 4. **Press Back** to let it learn some more, or to change the drawing.
+5. **Share it.** Press **Share** to send your beast to a friend as a link. The link opens
+   it in the web demo, and in the apps you can paste it into **Load**. Your friend gets
+   exactly the same beast, so it learns exactly the same way.
 
 Things worth comparing:
 
@@ -112,6 +115,9 @@ your strokes → dots and springs → muscles → physics → learning → race
   *hill climbing*. Each attempt is 16 seconds of simulated walking, run in small slices so
   the screen stays smooth.
 - **Racing.** Courses are made from a number, so the same number always makes the same hills.
+- **Sharing.** A drawing packs into a short code: its points on a grid from 0 to 255, one
+  byte for each coordinate, written in Base64 so it fits in a link. Every creature is built
+  from its code, even your own, so a shared beast is exactly the same as the original.
 
 ### Some things that went wrong
 
@@ -124,15 +130,20 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 1,426 | **97%** |
-| Platform code in `shared` (the iOS entry point) | 4 | under 1% |
-| Android, Desktop and Web launchers | 42 | 3% |
+| Shared by every platform (`shared/src/commonMain`) | 1,715 | **94%** |
+| Platform code in `shared` (sharing, and the iOS entry point) | 75 | 4% |
+| Android, Desktop and Web launchers | 44 | 2% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
 lines of Swift.
 
 The shared code holds the physics, muscles, learning, race rules **and all the screens**,
 which are made with Compose Multiplatform.
+
+**Each platform shares in its own way.** The shared code asks for a `Sharer` with
+`expect fun rememberSharer()`, and each platform supplies the `actual` one: the system
+share sheet on Android and iOS, and the clipboard on Desktop and in browsers. The web
+launcher also reads `?beast=` from the page address, so a shared link opens the beast.
 
 **The same drawing learns the same way.** Platforms can disagree about the last digits of
 `sin` or `atan2`, so the game avoids them. It uses `Double`, simple arithmetic, `sqrt` and
@@ -150,6 +161,8 @@ Android's tests run them on the computer's JVM.
 | `shared/src/commonMain/…/learning` | Random numbers and the gait trainer |
 | `shared/src/commonMain/…/race` | Courses and race rules |
 | `shared/src/commonMain/…/play` | The learning and race screens |
+| `shared/src/commonMain/…/share` | Creature codes, and the Share and Load buttons |
+| `shared/src/<platform>Main/…/share` | How each platform shares |
 | `androidApp`, `desktopApp`, `webApp`, `iosApp` | A small launcher for each platform |
 
 ## Tests and code style

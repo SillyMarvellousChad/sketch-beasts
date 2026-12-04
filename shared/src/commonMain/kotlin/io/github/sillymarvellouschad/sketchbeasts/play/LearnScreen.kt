@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,8 @@ import io.github.sillymarvellouschad.sketchbeasts.creature.Rhythm
 import io.github.sillymarvellouschad.sketchbeasts.creature.Walker
 import io.github.sillymarvellouschad.sketchbeasts.learning.Attempt
 import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
+import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
+import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import kotlinx.coroutines.delay
@@ -75,11 +78,13 @@ private val RESTING = Gait(cyclesPerSecond = 1.0, rhythms = List(Gait.MUSCLE_GRO
  * attempt so far, from a standing start, again and again, so you can watch it get
  * better. A flag marks the best distance and the camera follows the creature.
  *
+ * @param creatureCode the code of the beast, sent when the player shares it.
  * @param onRace called with the best gait so far when the player presses Race.
  */
 @Composable
 fun LearnScreen(
     trainer: GaitTrainer,
+    creatureCode: String,
     onRace: (Gait) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -115,7 +120,8 @@ fun LearnScreen(
             OutlinedButton(onClick = onBack) {
                 Text("Back")
             }
-            Text(statusText(attemptCount, best), modifier = Modifier.weight(1f))
+            Text(statusText(attemptCount, best), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            ShareButton(message = { shareMessage(boastAbout(best), creatureCode) })
             Button(onClick = { best?.let { onRace(it.gait) } }, enabled = best != null) {
                 Text("Race")
             }
@@ -139,9 +145,17 @@ private fun statusText(
     best: Attempt?,
 ): String =
     when {
-        best == null -> "Learning to walk…"
-        attemptCount >= MAX_ATTEMPTS -> "Learned! Best ${metres(best.distance)}"
-        else -> "Attempt $attemptCount · best ${metres(best.distance)}"
+        best == null -> "Learning\nto walk…"
+        attemptCount >= MAX_ATTEMPTS -> "Learned!\nBest ${metres(best.distance)}"
+        else -> "Attempt $attemptCount\nBest ${metres(best.distance)}"
+    }
+
+/** What sharing the beast says about it. */
+private fun boastAbout(best: Attempt?): String =
+    if (best == null || best.distance <= 0) {
+        "Meet my Sketch Beast! Can you teach it to walk?"
+    } else {
+        "My Sketch Beast taught itself to walk ${metres(best.distance)}! Can yours beat it?"
     }
 
 /** A distance in world units as metres with one decimal place, like "3.1 m". */

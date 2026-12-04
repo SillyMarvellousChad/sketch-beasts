@@ -8,7 +8,7 @@
 Your drawing turns into a wobbly jelly creature. Nobody tells it how to move: it tries
 different ways of wriggling, keeps what works, and gets better while you watch.
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 94% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 90% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
@@ -19,10 +19,12 @@ shared between them.
 
 ## Try it in two minutes
 
-1. **Draw** a body, some legs and a tail, then press **Go**.
+1. **Draw** a body, some legs and a tail, then press **Go**. Every beast gets a pair of
+   googly eyes.
 2. **Watch it learn.** The top bar counts the attempts and shows the best distance so far.
    The creature on screen replays its best attempt. Learning stops after 60 attempts,
-   which took about a minute on an Android emulator.
+   which took about a minute on an Android emulator. On a phone, a little buzz marks each
+   new best, and a longer one cheers when it's done.
 3. **Race it.** Press **Race** at any time. It walks the way it learned, over hills. Tap
    the paper or press **Hop** to help it. You get five hops and 60 seconds.
 4. **Press Back** to let it learn some more, or to change the drawing.
@@ -115,6 +117,9 @@ your strokes → dots and springs → muscles → physics → learning → race
   *hill climbing*. Each attempt is 16 seconds of simulated walking, run in small slices so
   the screen stays smooth.
 - **Racing.** Courses are made from a number, so the same number always makes the same hills.
+- **Googly eyes.** They sit just inside the top front of the drawing. Each pupil is a loose
+  dot with its own gravity, so it rolls around as the beast tumbles. The eyes never push the
+  creature, so they can't change how it walks or learns.
 - **Sharing.** A drawing packs into a short code: its points on a grid from 0 to 255, one
   byte for each coordinate, written in Base64 so it fits in a link. Every creature is built
   from its code, even your own, so a shared beast is exactly the same as the original.
@@ -130,8 +135,8 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 1,715 | **94%** |
-| Platform code in `shared` (sharing, and the iOS entry point) | 75 | 4% |
+| Shared by every platform (`shared/src/commonMain`) | 1,828 | **90%** |
+| Platform code in `shared` (sharing, buzzing, and the iOS entry point) | 157 | 8% |
 | Android, Desktop and Web launchers | 44 | 2% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
@@ -144,6 +149,9 @@ which are made with Compose Multiplatform.
 `expect fun rememberSharer()`, and each platform supplies the `actual` one: the system
 share sheet on Android and iOS, and the clipboard on Desktop and in browsers. The web
 launcher also reads `?beast=` from the page address, so a shared link opens the beast.
+Buzzing works the same way with `expect fun rememberBuzzer()`: the vibration motor on
+Android, the haptic engine on iOS, and the browser's vibrate call on the web. Desktops
+have nothing to buzz, so there it does nothing.
 
 **The same drawing learns the same way.** Platforms can disagree about the last digits of
 `sin` or `atan2`, so the game avoids them. It uses `Double`, simple arithmetic, `sqrt` and
@@ -157,12 +165,13 @@ Android's tests run them on the computer's JVM.
 |---|---|
 | `shared/src/commonMain/…/draw` | The drawing pad |
 | `shared/src/commonMain/…/engine` | Physics: particles, springs, ground |
-| `shared/src/commonMain/…/creature` | Drawings into creatures, muscles, gaits |
+| `shared/src/commonMain/…/creature` | Drawings into creatures, muscles, gaits, googly eyes |
 | `shared/src/commonMain/…/learning` | Random numbers and the gait trainer |
 | `shared/src/commonMain/…/race` | Courses and race rules |
 | `shared/src/commonMain/…/play` | The learning and race screens |
 | `shared/src/commonMain/…/share` | Creature codes, and the Share and Load buttons |
-| `shared/src/<platform>Main/…/share` | How each platform shares |
+| `shared/src/commonMain/…/feel` | Buzzes |
+| `shared/src/<platform>Main/…/share` and `…/feel` | How each platform shares and buzzes |
 | `androidApp`, `desktopApp`, `webApp`, `iosApp` | A small launcher for each platform |
 
 ## Tests and code style

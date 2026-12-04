@@ -28,8 +28,11 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.creature.Gait
+import io.github.sillymarvellouschad.sketchbeasts.creature.GooglyEyes
 import io.github.sillymarvellouschad.sketchbeasts.creature.Rhythm
 import io.github.sillymarvellouschad.sketchbeasts.creature.Walker
+import io.github.sillymarvellouschad.sketchbeasts.feel.Buzz
+import io.github.sillymarvellouschad.sketchbeasts.feel.rememberBuzzer
 import io.github.sillymarvellouschad.sketchbeasts.learning.Attempt
 import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
 import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
@@ -93,6 +96,7 @@ fun LearnScreen(
     var best by remember(trainer) { mutableStateOf(trainer.best) }
     val replay = remember(trainer) { Replay(trainer) }
     val textMeasurer = rememberTextMeasurer()
+    val buzzer = rememberBuzzer()
 
     LaunchedEffect(trainer) {
         while (trainer.attemptCount < MAX_ATTEMPTS) {
@@ -103,6 +107,10 @@ fun LearnScreen(
                 finished = trainer.work(maxSteps = STEPS_PER_SLICE)
             }
             if (finished.isNotEmpty()) {
+                when {
+                    trainer.attemptCount >= MAX_ATTEMPTS -> buzzer.buzz(Buzz.Cheer)
+                    trainer.best != best -> buzzer.buzz(Buzz.Tap)
+                }
                 attemptCount = trainer.attemptCount
                 best = trainer.best
                 replay.bestGait = trainer.best?.gait
@@ -178,16 +186,20 @@ private class Replay(
         private set
     var startX: Double = walker.creature.core.x
         private set
+    var eyes: GooglyEyes = GooglyEyes(walker.creature)
+        private set
     private var steps = 0
 
     fun step() {
         if (steps < GaitTrainer.TRIAL_STEPS) walker.step()
+        eyes.step(walker.world.config.stepSeconds)
         steps++
         val betterGaitWaiting = bestGait != null && bestGait != playingGait
         if (steps >= GaitTrainer.TRIAL_STEPS + HOLD_STEPS || (betterGaitWaiting && steps >= SHORTEST_REPLAY_STEPS)) {
             playingGait = bestGait ?: RESTING
             walker = trainer.newWalker(playingGait)
             startX = walker.creature.core.x
+            eyes = GooglyEyes(walker.creature)
             steps = 0
         }
     }
@@ -218,5 +230,6 @@ private fun DrawScope.drawReplay(
 
         if (best != null) drawFlag(Offset((replay.startX + best.distance).toFloat() * density, 0f), "best", textMeasurer)
         drawCreature(creature)
+        drawEyes(replay.eyes)
     }
 }

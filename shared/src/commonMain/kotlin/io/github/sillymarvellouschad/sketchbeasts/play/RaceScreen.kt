@@ -32,7 +32,10 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.creature.Gait
+import io.github.sillymarvellouschad.sketchbeasts.creature.GooglyEyes
 import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
+import io.github.sillymarvellouschad.sketchbeasts.feel.Buzz
+import io.github.sillymarvellouschad.sketchbeasts.feel.rememberBuzzer
 import io.github.sillymarvellouschad.sketchbeasts.race.Race
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceState
 import io.github.sillymarvellouschad.sketchbeasts.race.makeCourse
@@ -90,6 +93,9 @@ fun RaceScreen(
     val race = remember(strokes, gait, courseNumber, tries) { Race(strokes, gait, makeCourse(courseNumber.toLong())) }
     var status by remember(race) { mutableStateOf(statusOf(race)) }
     val textMeasurer = rememberTextMeasurer()
+    val buzzer = rememberBuzzer()
+    val eyes = remember(race) { GooglyEyes(race.creature) }
+    val hop = { if (race.hop()) buzzer.buzz(Buzz.Tap) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -101,7 +107,7 @@ fun RaceScreen(
                 Text("Back")
             }
             Text("${tenthsText(status.tenths)} · ${status.percent}%", modifier = Modifier.weight(1f))
-            Button(onClick = { race.hop() }, enabled = status.canHop) {
+            Button(onClick = hop, enabled = status.canHop) {
                 Text("Hop (${status.hopsLeft})")
             }
         }
@@ -111,15 +117,20 @@ fun RaceScreen(
                 onStep = {
                     val wasRacing = race.state == RaceState.Racing
                     race.step()
+                    eyes.step(race.stepSeconds)
                     status = statusOf(race)
-                    if (wasRacing) race.finishSeconds?.let(onFinish)
+                    val finishSeconds = race.finishSeconds
+                    if (wasRacing && finishSeconds != null) {
+                        buzzer.buzz(Buzz.Cheer)
+                        onFinish(finishSeconds)
+                    }
                 },
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .pointerInput(race) { detectTapGestures { race.hop() } },
+                        .pointerInput(race) { detectTapGestures { hop() } },
             ) {
-                drawRace(race, textMeasurer)
+                drawRace(race, eyes, textMeasurer)
             }
             if (status.state != RaceState.Racing) {
                 RaceResult(
@@ -191,6 +202,7 @@ private fun tenthsText(tenths: Int): String = "${tenths / TENTHS_PER_SECOND}.${t
 /** Draws the hills, the metre marks, the start and finish flags and the creature. */
 private fun DrawScope.drawRace(
     race: Race,
+    eyes: GooglyEyes,
     textMeasurer: TextMeasurer,
 ) {
     val ground = race.course.ground
@@ -229,5 +241,6 @@ private fun DrawScope.drawRace(
         drawFlag(onGround(race.start), "start", textMeasurer)
         drawFlag(onGround(race.start + race.course.length), "finish", textMeasurer)
         drawCreature(race.creature)
+        drawEyes(eyes)
     }
 }

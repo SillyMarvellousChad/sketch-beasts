@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.uikit.LocalUIViewController
 import platform.UIKit.UIActivityViewController
+import platform.UIKit.popoverPresentationController
 
 /** On iOS, sharing opens the system share sheet, so the player can pick any app. */
 @Composable

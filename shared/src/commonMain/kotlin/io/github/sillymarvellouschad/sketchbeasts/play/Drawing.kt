@@ -1,6 +1,7 @@
 package io.github.sillymarvellouschad.sketchbeasts.play
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -12,6 +13,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sillymarvellouschad.sketchbeasts.creature.Creature
+import io.github.sillymarvellouschad.sketchbeasts.creature.GooglyEyes
 import io.github.sillymarvellouschad.sketchbeasts.engine.Particle
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 
@@ -23,6 +25,19 @@ internal val LABEL_STYLE = TextStyle(color = INK_COLOR, fontSize = 11.sp)
 
 /** Where [particle] appears on screen, in pixels, before any camera move. One world unit is one dp. */
 internal fun DrawScope.toScreen(particle: Particle): Offset = Offset(particle.x.toFloat() * density, particle.y.toFloat() * density)
+
+/** Draws googly eyes: white with an ink rim, and a black pupil wherever it has rolled to. */
+internal fun DrawScope.drawEyes(eyes: GooglyEyes) {
+    val rim = Stroke(width = 2.dp.toPx())
+    val eyeRadius = GooglyEyes.EYE_RADIUS.toFloat() * density
+    val pupilRadius = GooglyEyes.PUPIL_RADIUS.toFloat() * density
+    for (eye in eyes.eyes) {
+        val middle = Offset(eye.centerX.toFloat() * density, eye.centerY.toFloat() * density)
+        drawCircle(Color.White, eyeRadius, middle)
+        drawCircle(INK_COLOR, eyeRadius, middle, style = rim)
+        drawCircle(INK_COLOR, pupilRadius, Offset(eye.pupilX.toFloat() * density, eye.pupilY.toFloat() * density))
+    }
+}
 
 /** Draws the creature's strokes as smooth ink lines through its particles. */
 internal fun DrawScope.drawCreature(creature: Creature) {

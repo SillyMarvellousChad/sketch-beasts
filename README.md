@@ -1,57 +1,176 @@
 # Sketch Beasts
 
-Draw a creature with a few strokes and watch it come alive. Its shape decides how it moves.
-Built with Kotlin Multiplatform and Compose Multiplatform for Android, iOS, Desktop and Web.
+[![Build](https://github.com/SillyMarvellousChad/sketch-beasts/actions/workflows/build.yml/badge.svg)](https://github.com/SillyMarvellousChad/sketch-beasts/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> 🚧 Work in progress for the Kotlin Student Coding Competition 2026.
+**Draw a creature. Watch it teach itself to walk. Then race it.**
 
-Licensed under the [MIT License](LICENSE).
+Your drawing turns into a wobbly jelly creature. Nobody tells it how to move: it tries
+different ways of wriggling, keeps what works, and gets better while you watch.
 
----
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 94% of its Kotlin code is
+shared between them.
 
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+**▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+| 1. Draw | 2. Learn | 3. Race |
+|:---:|:---:|:---:|
+| <img src="docs/images/draw.png" width="240" alt="A drawn creature with an oval body, two legs and a tail"> | <img src="docs/images/learn.png" width="240" alt="The creature tumbling along while the bar shows attempt 24, best 19.3 metres"> | <img src="docs/images/race.png" width="240" alt="The creature racing over hills with a timer and five hops left"> |
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Try it in two minutes
 
-### Running the apps
+1. **Draw** a body, some legs and a tail, then press **Go**.
+2. **Watch it learn.** The top bar counts the attempts and shows the best distance so far.
+   The creature on screen replays its best attempt. Learning stops after 60 attempts,
+   which took about a minute on an Android emulator.
+3. **Race it.** Press **Race** at any time. It walks the way it learned, over hills. Tap
+   the paper or press **Hop** to help it. You get five hops and 60 seconds.
+4. **Press Back** to let it learn some more, or to change the drawing.
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+Things worth comparing:
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
-- Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+- **A chunky body against a thin line.** Shape matters: thin worms find hills very hard.
+- **Lines that don't touch.** They still hold together as one creature.
+- **Racing early against racing late.** Press Race after a few attempts, then again once it
+  has learned.
 
-### Running tests
+## Run it yourself
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+First, get the code:
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
-- Web tests:
-  - Wasm target: `./gradlew :shared:wasmJsTest`
-  - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+```shell
+git clone https://github.com/SillyMarvellousChad/sketch-beasts.git
+cd sketch-beasts
+```
 
----
+You need a **Java Development Kit (JDK)**. Version 21 is the one the automatic builds use.
+The first build downloads everything else it needs, so it can take several minutes.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+On Windows, type `.\gradlew.bat` wherever these steps say `./gradlew`.
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+### Desktop
+
+```shell
+./gradlew :desktopApp:run
+```
+
+A window called *SketchBeasts* opens. Draw with the mouse.
+
+### Web
+
+```shell
+./gradlew :webApp:wasmJsBrowserDevelopmentRun
+```
+
+Then open <http://localhost:8080> in an up-to-date browser. Stop it with Ctrl+C.
+
+### Android
+
+You also need the Android SDK, which comes with
+[Android Studio](https://developer.android.com/studio). Use the newest version, because
+older ones can't open this project.
+
+**With Android Studio:** open the project folder, wait for it to finish loading, choose
+**androidApp** at the top, and press Run.
+
+**With the command line:** tell Gradle where the SDK is, either by setting `ANDROID_HOME`
+or by creating a file called `local.properties` containing `sdk.dir=/path/to/Android/sdk`.
+Then start an emulator, or plug in a phone with USB debugging turned on, and run:
+
+```shell
+./gradlew :androidApp:installDebug
+```
+
+Open **SketchBeasts** from the app list. It needs Android 7.0 or newer.
+
+### iOS
+
+You need a Mac with an Apple chip and [Xcode](https://developer.apple.com/xcode/).
+The automatic builds use Xcode 26.
+
+1. Open `iosApp/iosApp.xcodeproj` in Xcode.
+2. Choose the **iosApp** scheme and an iPhone simulator (iOS 18.2 or newer).
+3. Press Run.
+
+To run on a real iPhone, also choose your team under *Signing & Capabilities*.
+
+## How it works
+
+```
+your strokes → dots and springs → muscles → physics → learning → race
+```
+
+- **Creature.** Dots are spread evenly along your ink and joined by springs. A hidden core
+  dot is joined to all of them, like the spokes of a wheel, so shapes hold up.
+- **Muscles.** Every spring is a muscle. Muscles are grouped by which of eight directions
+  they lie in. Each group stretches and squeezes in its own rhythm, and the eight rhythms
+  together are called a *gait*.
+- **Physics.** A small engine written for this game uses Verlet integration: each dot
+  remembers where it was a moment ago, and that is its speed. It takes 120 steps a second.
+- **Learning.** The game tries three starting gaits. After that it keeps making small
+  random changes to the best one, and keeps any change that walks further. This is called
+  *hill climbing*. Each attempt is 16 seconds of simulated walking, run in small slices so
+  the screen stays smooth.
+- **Racing.** Courses are made from a number, so the same number always makes the same hills.
+
+### Some things that went wrong
+
+- Muscles on the spokes alone barely moved anything. Making every spring a muscle fixed it.
+- With 4-second attempts, creatures learned quick lunges. A square rolled 25 metres
+  backwards. With 16-second attempts, all five test drawings kept walking for 40 seconds.
+- With unlimited hops, every test creature won whatever it had learned. So there are five.
+
+## How it uses Kotlin Multiplatform
+
+| Code | Lines | Share |
+|---|---:|---:|
+| Shared by every platform (`shared/src/commonMain`) | 1,233 | **94%** |
+| Platform code in `shared` | 35 | 3% |
+| Android, Desktop and Web launchers | 41 | 3% |
+
+Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
+lines of Swift.
+
+The shared code holds the physics, muscles, learning, race rules **and all the screens**,
+which are made with Compose Multiplatform.
+
+**The same drawing learns the same way.** Platforms can disagree about the last digits of
+`sin` or `atan2`, so the game avoids them. It uses `Double`, simple arithmetic, `sqrt` and
+its own random numbers. Tests compare walking and learning with recorded results **to the
+last digit**. They pass on the desktop JVM, Wasm, JavaScript and the iOS simulator, and
+Android's tests run them on the computer's JVM.
+
+### Where things are
+
+| Folder | What's inside |
+|---|---|
+| `shared/src/commonMain/…/draw` | The drawing pad |
+| `shared/src/commonMain/…/engine` | Physics: particles, springs, ground |
+| `shared/src/commonMain/…/creature` | Drawings into creatures, muscles, gaits |
+| `shared/src/commonMain/…/learning` | Random numbers and the gait trainer |
+| `shared/src/commonMain/…/race` | Courses and race rules |
+| `shared/src/commonMain/…/play` | The learning and race screens |
+| `androidApp`, `desktopApp`, `webApp`, `iosApp` | A small launcher for each platform |
+
+## Tests
+
+```shell
+./gradlew :shared:jvmTest              # Desktop
+./gradlew :shared:testAndroidHostTest  # Android code, on your computer (needs the Android SDK)
+./gradlew :shared:wasmJsTest           # Web, Wasm (needs Chrome)
+./gradlew :shared:jsTest               # Web, JavaScript (needs Chrome)
+./gradlew :shared:iosSimulatorArm64Test   # iOS simulator (Mac only)
+```
+
+GitHub runs all of them, and builds every app, on
+[every push](https://github.com/SillyMarvellousChad/sketch-beasts/actions).
+
+## Known limits
+
+- Parts of a creature can pass through each other.
+- Best times are forgotten when the app closes.
+- The iOS app is built and its tests run automatically, but it hasn't been played by hand yet.
+
+## License
+
+[MIT](LICENSE). Made for the Kotlin Student Coding Competition, KotlinConf 2027.

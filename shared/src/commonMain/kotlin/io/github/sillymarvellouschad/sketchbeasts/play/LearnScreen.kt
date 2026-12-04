@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -40,10 +41,8 @@ import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import kotlinx.coroutines.delay
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
@@ -65,9 +64,6 @@ private const val SHORTEST_REPLAY_STEPS = 480
 /** After a replay finishes, it holds still this many steps (1 second) before starting again. */
 private const val HOLD_STEPS = 120
 
-/** Tenths in one metre, for showing distances with one decimal place. */
-private const val TENTHS_PER_METRE = 10
-
 /** Space below the ground for the distance labels. */
 private val GROUND_MARGIN = 40.dp
 
@@ -82,12 +78,14 @@ private val RESTING = Gait(cyclesPerSecond = 1.0, rhythms = List(Gait.MUSCLE_GRO
  * better. A flag marks the best distance and the camera follows the creature.
  *
  * @param creatureCode the code of the beast, sent when the player shares it.
+ * @param onNewBest called with the distance, in world units, each time the beast walks further than before.
  * @param onRace called with the best gait so far when the player presses Race.
  */
 @Composable
 fun LearnScreen(
     trainer: GaitTrainer,
     creatureCode: String,
+    onNewBest: (Double) -> Unit,
     onRace: (Gait) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -97,6 +95,7 @@ fun LearnScreen(
     val replay = remember(trainer) { Replay(trainer) }
     val textMeasurer = rememberTextMeasurer()
     val buzzer = rememberBuzzer()
+    val currentOnNewBest by rememberUpdatedState(onNewBest)
 
     LaunchedEffect(trainer) {
         while (trainer.attemptCount < MAX_ATTEMPTS) {
@@ -107,6 +106,7 @@ fun LearnScreen(
                 finished = trainer.work(maxSteps = STEPS_PER_SLICE)
             }
             if (finished.isNotEmpty()) {
+                trainer.best?.takeIf { it != best }?.let { currentOnNewBest(it.distance) }
                 when {
                     trainer.attemptCount >= MAX_ATTEMPTS -> buzzer.buzz(Buzz.Cheer)
                     trainer.best != best -> buzzer.buzz(Buzz.Tap)
@@ -165,13 +165,6 @@ private fun boastAbout(best: Attempt?): String =
     } else {
         "My Sketch Beast taught itself to walk ${metres(best.distance)}! Can yours beat it?"
     }
-
-/** A distance in world units as metres with one decimal place, like "3.1 m". */
-private fun metres(units: Double): String {
-    val tenths = (units / UNITS_PER_METRE * TENTHS_PER_METRE).roundToInt()
-    val sign = if (tenths < 0) "-" else ""
-    return "$sign${abs(tenths) / TENTHS_PER_METRE}.${abs(tenths) % TENTHS_PER_METRE} m"
-}
 
 /**
  * Plays the best attempt so far on a loop: a fresh creature walks for one attempt's

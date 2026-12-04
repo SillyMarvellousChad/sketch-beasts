@@ -8,7 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -18,13 +17,17 @@ import androidx.compose.ui.platform.LocalDensity
 import io.github.sillymarvellouschad.sketchbeasts.creature.Gait
 import io.github.sillymarvellouschad.sketchbeasts.draw.DrawScreen
 import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
+import io.github.sillymarvellouschad.sketchbeasts.gallery.GalleryScreen
 import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
 import io.github.sillymarvellouschad.sketchbeasts.play.LearnScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.RaceScreen
+import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
+import io.github.sillymarvellouschad.sketchbeasts.save.Storage
+import io.github.sillymarvellouschad.sketchbeasts.save.rememberStorage
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
 
 /** The screens of the game. */
-private enum class Screen { Draw, Learn, Race }
+private enum class Screen { Draw, Gallery, Learn, Race }
 
 /** Every drawing learns from the same seed, so the same drawing learns the same way anywhere. */
 private const val LEARNING_SEED = 2026L
@@ -44,58 +47,90 @@ fun App(
     startCode: String? = null,
 ) {
     MaterialTheme {
-        val game = remember { Game() }
+        val storage = rememberStorage()
+        val game = remember(storage) { Game(storage) }
         val density = LocalDensity.current.density
-        val screenModifier =
-            modifier
-                .background(MaterialTheme.colorScheme.surface)
-                .safeContentPadding()
 
         LaunchedEffect(startCode) {
             startCode?.let { CreatureCode.findIn(it) }?.let { game.load(it, density) }
         }
 
-        val trainer = game.trainer
-        val raceGait = game.raceGait
-        when {
-            game.screen == Screen.Learn && trainer != null -> {
-                LearnScreen(
-                    trainer = trainer,
-                    creatureCode = game.creatureCode,
-                    onRace = game::race,
-                    onBack = { game.screen = Screen.Draw },
-                    modifier = screenModifier,
-                )
-            }
+        CurrentScreen(
+            game = game,
+            density = density,
+            modifier =
+                modifier
+                    .background(MaterialTheme.colorScheme.surface)
+                    .safeContentPadding(),
+        )
+    }
+}
 
-            game.screen == Screen.Race && raceGait != null -> {
-                RaceScreen(
-                    strokes = game.creatureShape,
-                    gait = raceGait,
-                    creatureCode = game.creatureCode,
-                    courseNumber = game.courseNumber,
-                    bestSeconds = game.bestTimes[game.courseNumber],
-                    onFinish = game::recordTime,
-                    onNextCourse = { game.courseNumber++ },
-                    onBack = { game.screen = Screen.Learn },
-                    modifier = screenModifier,
-                )
-            }
+/** Shows whichever screen the game is on. */
+@Composable
+private fun CurrentScreen(
+    game: Game,
+    density: Float,
+    modifier: Modifier = Modifier,
+) {
+    val trainer = game.trainer
+    val raceGait = game.raceGait
+    when {
+        game.screen == Screen.Learn && trainer != null -> {
+            LearnScreen(
+                trainer = trainer,
+                creatureCode = game.creatureCode,
+                onNewBest = game::recordDistance,
+                onRace = game::race,
+                onBack = { game.screen = Screen.Draw },
+                modifier = modifier,
+            )
+        }
 
-            else -> {
-                DrawScreen(
-                    strokes = game.strokes,
-                    onGo = game::go,
-                    onLoad = { code -> game.load(code, density) },
-                    modifier = screenModifier,
-                )
-            }
+        game.screen == Screen.Race && raceGait != null -> {
+            RaceScreen(
+                strokes = game.creatureShape,
+                gait = raceGait,
+                creatureCode = game.creatureCode,
+                courseNumber = game.courseNumber,
+                bestSeconds = game.book[game.creatureCode]?.bestTimes?.get(game.courseNumber),
+                onFinish = game::recordTime,
+                onNextCourse = { game.courseNumber++ },
+                onBack = { game.screen = Screen.Learn },
+                modifier = modifier,
+            )
+        }
+
+        game.screen == Screen.Gallery -> {
+            GalleryScreen(
+                beasts = game.book.beasts,
+                onPick = { code -> game.load(code, density) },
+                onForget = game::forget,
+                onLoad = { code -> game.load(code, density) },
+                onBack = { game.screen = Screen.Draw },
+                modifier = modifier,
+            )
+        }
+
+        else -> {
+            DrawScreen(
+                strokes = game.strokes,
+                onGo = game::go,
+                onBeasts = { game.screen = Screen.Gallery },
+                modifier = modifier,
+            )
         }
     }
 }
 
-/** Everything the game remembers while it runs, and the moves between screens. */
-private class Game {
+/**
+ * Everything the game remembers while it runs, and the moves between screens. Every beast
+ * that starts learning is kept in the [book], with its records, and the book is saved in
+ * [storage] whenever it changes.
+ */
+private class Game(
+    private val storage: Storage,
+) {
     var screen by mutableStateOf(Screen.Draw)
 
     /** The drawing on the paper. */
@@ -116,9 +151,12 @@ private class Game {
     var raceGait by mutableStateOf<Gait?>(null)
         private set
     var courseNumber by mutableIntStateOf(1)
-    val bestTimes = mutableStateMapOf<Int, Double>()
 
-    /** A drawing loaded from a friend's code, and that code. */
+    /** Every beast kept so far, with its records. */
+    var book by mutableStateOf(BeastBook.fromText(storage.read()))
+        private set
+
+    /** A drawing loaded from a code, and that code. */
     private var loaded: Pair<List<InkStroke>, String>? = null
 
     /** Starts learning with the drawing on the paper. A loaded drawing that wasn't changed keeps its code. */
@@ -127,7 +165,7 @@ private class Game {
         startLearning(unchanged?.second ?: CreatureCode.encode(strokes))
     }
 
-    /** Puts a friend's beast on the paper and starts it learning. */
+    /** Puts the beast with [code] on the paper and starts it learning. */
     fun load(
         code: String,
         density: Float,
@@ -144,16 +182,24 @@ private class Game {
         screen = Screen.Race
     }
 
-    fun recordTime(seconds: Double) {
-        bestTimes[courseNumber] = minOf(seconds, bestTimes[courseNumber] ?: seconds)
-    }
+    fun recordDistance(distance: Double) = changeBook { it.withDistance(creatureCode, distance) }
+
+    fun recordTime(seconds: Double) = changeBook { it.withTime(creatureCode, courseNumber, seconds) }
+
+    fun forget(code: String) = changeBook { it.without(code) }
 
     private fun startLearning(code: String) {
         val shape = CreatureCode.decode(code) ?: return
         creatureCode = code
         creatureShape = shape
         trainer = GaitTrainer(shape, LEARNING_SEED)
+        changeBook { it.with(code) }
         screen = Screen.Learn
+    }
+
+    private fun changeBook(change: (BeastBook) -> BeastBook) {
+        book = change(book)
+        storage.write(book.toText())
     }
 }
 

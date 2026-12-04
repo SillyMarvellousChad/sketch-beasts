@@ -16,15 +16,33 @@ import io.github.sillymarvellouschad.sketchbeasts.creature.Creature
 import io.github.sillymarvellouschad.sketchbeasts.creature.GooglyEyes
 import io.github.sillymarvellouschad.sketchbeasts.engine.Particle
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** World units per metre (with 980 units/s² gravity, a unit is about a centimetre). */
 internal const val UNITS_PER_METRE = 100.0
+
+/** Tenths in one metre or one second, for showing numbers with one decimal place. */
+private const val TENTHS = 10
 
 /** How labels on the paper look. */
 internal val LABEL_STYLE = TextStyle(color = INK_COLOR, fontSize = 11.sp)
 
 /** Where [particle] appears on screen, in pixels, before any camera move. One world unit is one dp. */
 internal fun DrawScope.toScreen(particle: Particle): Offset = Offset(particle.x.toFloat() * density, particle.y.toFloat() * density)
+
+/** A distance in world units as metres with one decimal place, like "3.1 m". */
+internal fun metres(units: Double): String {
+    val tenths = (units / UNITS_PER_METRE * TENTHS).roundToInt()
+    val sign = if (tenths < 0) "-" else ""
+    return "$sign${abs(tenths) / TENTHS}.${abs(tenths) % TENTHS} m"
+}
+
+/** A time given in tenths of a second, like "18.3 s". */
+internal fun tenthsText(tenths: Int): String = "${tenths / TENTHS}.${tenths % TENTHS} s"
+
+/** A time in seconds with one decimal place, rounded down like a stopwatch, like "18.3 s". */
+internal fun secondsText(seconds: Double): String = tenthsText((seconds * TENTHS).toInt())
 
 /** Draws googly eyes: white with an ink rim, and a black pupil wherever it has rolled to. */
 internal fun DrawScope.drawEyes(eyes: GooglyEyes) {

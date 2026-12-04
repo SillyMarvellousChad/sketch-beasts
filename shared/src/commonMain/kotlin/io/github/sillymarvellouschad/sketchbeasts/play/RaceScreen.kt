@@ -171,7 +171,7 @@ private fun RaceResult(
                     "Time's up at ${status.percent}%"
                 }
             Text(headline, style = MaterialTheme.typography.headlineSmall)
-            if (bestSeconds != null) Text("Best time: ${tenthsText((bestSeconds * TENTHS_PER_SECOND).toInt())}")
+            if (bestSeconds != null) Text("Best time: ${secondsText(bestSeconds)}")
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onRaceAgain) {
                     Text("Race again")
@@ -195,9 +195,6 @@ private fun boastAbout(
     } else {
         "My Sketch Beast got ${status.percent}% of the way along course $courseNumber. Can yours do better?"
     }
-
-/** A time given in tenths of a second, like "18.3 s". */
-private fun tenthsText(tenths: Int): String = "${tenths / TENTHS_PER_SECOND}.${tenths % TENTHS_PER_SECOND} s"
 
 /** Draws the hills, the metre marks, the start and finish flags and the creature. */
 private fun DrawScope.drawRace(

@@ -8,7 +8,7 @@
 Your drawing turns into a wobbly jelly creature. Nobody tells it how to move: it tries
 different ways of wriggling, keeps what works, and gets better while you watch.
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 90% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 89% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
@@ -28,9 +28,11 @@ shared between them.
 3. **Race it.** Press **Race** at any time. It walks the way it learned, over hills. Tap
    the paper or press **Hop** to help it. You get five hops and 60 seconds.
 4. **Press Back** to let it learn some more, or to change the drawing.
-5. **Share it.** Press **Share** to send your beast to a friend as a link. The link opens
-   it in the web demo, and in the apps you can paste it into **Load**. Your friend gets
-   exactly the same beast, so it learns exactly the same way.
+5. **Find it again.** Every beast you make is kept, with its best walk and race times.
+   Press **Beasts** on the drawing screen to see them all, and tap one to bring it back.
+6. **Share it.** Press **Share** to send your beast to a friend as a link. The link opens
+   it in the web demo, and in the apps you can paste it into **Beasts → Load code**. Your
+   friend gets exactly the same beast, so it learns exactly the same way.
 
 Things worth comparing:
 
@@ -123,6 +125,9 @@ your strokes → dots and springs → muscles → physics → learning → race
 - **Sharing.** A drawing packs into a short code: its points on a grid from 0 to 255, one
   byte for each coordinate, written in Base64 so it fits in a link. Every creature is built
   from its code, even your own, so a shared beast is exactly the same as the original.
+- **Saving.** Every beast is kept as its code and its records, one line of text each. A
+  beast brought back from the gallery learns again from the start, and because learning
+  always comes out the same, it gets exactly as good as before.
 
 ### Some things that went wrong
 
@@ -135,9 +140,9 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 1,828 | **90%** |
-| Platform code in `shared` (sharing, buzzing, and the iOS entry point) | 157 | 8% |
-| Android, Desktop and Web launchers | 44 | 2% |
+| Shared by every platform (`shared/src/commonMain`) | 2,128 | **88.6%** |
+| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 9.6% |
+| Android, Desktop and Web launchers | 44 | 1.8% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
 lines of Swift.
@@ -151,7 +156,9 @@ share sheet on Android and iOS, and the clipboard on Desktop and in browsers. Th
 launcher also reads `?beast=` from the page address, so a shared link opens the beast.
 Buzzing works the same way with `expect fun rememberBuzzer()`: the vibration motor on
 Android, the haptic engine on iOS, and the browser's vibrate call on the web. Desktops
-have nothing to buzz, so there it does nothing.
+have nothing to buzz, so there it does nothing. Saving uses `expect fun rememberStorage()`:
+the app's settings on Android and iOS, a file called `.sketch-beasts/beasts.txt` in your
+home folder on Desktop, and local storage in browsers.
 
 **The same drawing learns the same way.** Platforms can disagree about the last digits of
 `sin` or `atan2`, so the game avoids them. It uses `Double`, simple arithmetic, `sqrt` and
@@ -171,7 +178,9 @@ Android's tests run them on the computer's JVM.
 | `shared/src/commonMain/…/play` | The learning and race screens |
 | `shared/src/commonMain/…/share` | Creature codes, and the Share and Load buttons |
 | `shared/src/commonMain/…/feel` | Buzzes |
-| `shared/src/<platform>Main/…/share` and `…/feel` | How each platform shares and buzzes |
+| `shared/src/commonMain/…/save` | The book of kept beasts, and how it's written as text |
+| `shared/src/commonMain/…/gallery` | The *My beasts* screen |
+| `shared/src/<platform>Main/…/share`, `…/feel`, `…/save` | How each platform shares, buzzes and saves |
 | `androidApp`, `desktopApp`, `webApp`, `iosApp` | A small launcher for each platform |
 
 ## Tests and code style
@@ -199,7 +208,7 @@ GitHub runs all of these, and builds every app, on
 ## Known limits
 
 - Parts of a creature can pass through each other.
-- Best times are forgotten when the app closes.
+- The gallery keeps the 40 newest beasts. Making another lets the oldest go.
 - The iOS app is built and its tests run automatically, but it hasn't been played by hand yet.
 
 ## License

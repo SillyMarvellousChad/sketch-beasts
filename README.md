@@ -19,7 +19,7 @@ shared between them.
 |:---:|:---:|:---:|
 | <img src="docs/images/title.png" width="240" alt="The title screen: Sketch Beasts, a tagline, and a bug with googly eyes walking along, above the Draw a beast and My beasts buttons"> | <img src="docs/images/draw.png" width="240" alt="A drawn dog with a box body, a round head, four legs and a tail"> | <img src="docs/images/learn.png" width="240" alt="The dog doing a handstand as it learns, at attempt 11 with a best of 16.2 metres"> |
 | **3. Race** | **4. Results** | **5. My beasts** |
-| <img src="docs/images/race.png" width="240" alt="The dog bounding over the hills, 5 seconds into the race with five hops left"> | <img src="docs/images/results.png" width="240" alt="The results: finished in 13.1 seconds, a new best time, and all three stars"> | <img src="docs/images/gallery.png" width="240" alt="My beasts: five kept beasts drawn small with googly eyes, how far each walked, and the dog's time on course 1"> |
+| <img src="docs/images/race.png" width="240" alt="The dog bounding over the hills, 5 seconds into the race with five hops left"> | <img src="docs/images/results.png" width="240" alt="The results: finished in 13.1 seconds, its best time, and all three stars"> | <img src="docs/images/gallery.png" width="240" alt="My beasts: five kept beasts drawn small with googly eyes, how far each walked, and the dog's time on course 1"> |
 
 ## Try it in two minutes
 
@@ -68,7 +68,7 @@ On Windows, type `.\gradlew.bat` wherever these steps say `./gradlew`.
 ./gradlew :desktopApp:run
 ```
 
-A window called *SketchBeasts* opens. Draw with the mouse.
+A window called *Sketch Beasts* opens. Draw with the mouse.
 
 ### Web
 
@@ -95,7 +95,7 @@ Then start an emulator, or plug in a phone with USB debugging turned on, and run
 ./gradlew :androidApp:installDebug
 ```
 
-Open **SketchBeasts** from the app list. It needs Android 7.0 or newer.
+Open **Sketch Beasts** from the app list. It needs Android 7.0 or newer.
 
 ### iOS
 

@@ -3,10 +3,12 @@ package io.github.sillymarvellouschad.sketchbeasts.play
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.gallery.BeastPicture
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
@@ -77,23 +81,25 @@ fun ResultsScreen(
             Text("Course ${outcome.course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             ShareButton(message = { shareMessage(boastAbout(outcome), creatureCode) })
         }
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .background(PAPER_COLOR)
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            BeastPicture(creatureCode, Modifier.size(160.dp))
-            Text(headlineOf(outcome), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
-            RecordLine(outcome, previousBest)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (star in Star.entries) {
-                    StarLine(star, earned = star in outcome.stars)
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {
+            // Centred in the space when it fits, and scrollable when it doesn't, such as on a phone turned sideways.
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight)
+                        .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            ) {
+                BeastPicture(creatureCode, Modifier.size(160.dp))
+                Text(headlineOf(outcome), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
+                RecordLine(outcome, previousBest)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (star in Star.entries) {
+                        StarLine(star, earned = star in outcome.stars)
+                    }
                 }
             }
         }
@@ -143,7 +149,12 @@ private fun StarLine(
     star: Star,
     earned: Boolean,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    // A screen reader can't see the gold, so it's told whether the star was earned.
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) { stateDescription = if (earned) "Earned" else "Not earned yet" },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         StarShape(earned, Modifier.size(32.dp))
         val label =
             when (star) {

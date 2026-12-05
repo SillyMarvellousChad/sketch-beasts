@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -141,7 +143,8 @@ fun LearnScreen(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .background(PAPER_COLOR),
+                    .background(PAPER_COLOR)
+                    .semantics { contentDescription = "Your beast trying its best walk so far" },
         ) {
             drawReplay(replay, best, textMeasurer)
         }

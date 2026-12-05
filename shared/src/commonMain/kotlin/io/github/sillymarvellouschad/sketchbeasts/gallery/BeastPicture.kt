@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.github.sillymarvellouschad.sketchbeasts.creature.Creature
 import io.github.sillymarvellouschad.sketchbeasts.creature.GooglyEyes
 import io.github.sillymarvellouschad.sketchbeasts.creature.buildCreature
@@ -45,7 +47,7 @@ internal fun BeastPicture(
     modifier: Modifier = Modifier,
 ) {
     val portrait = remember(code) { portraitOf(code) }
-    Canvas(modifier) {
+    Canvas(modifier.semantics { contentDescription = "Picture of the beast" }) {
         if (portrait != null) drawPortrait(portrait)
     }
 }

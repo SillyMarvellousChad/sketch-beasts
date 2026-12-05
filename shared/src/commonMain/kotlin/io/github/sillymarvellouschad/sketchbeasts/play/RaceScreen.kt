@@ -35,7 +35,7 @@ import io.github.sillymarvellouschad.sketchbeasts.feel.rememberBuzzer
 import io.github.sillymarvellouschad.sketchbeasts.race.Race
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceState
-import io.github.sillymarvellouschad.sketchbeasts.race.makeCourse
+import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
 import io.github.sillymarvellouschad.sketchbeasts.race.outcome
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import kotlinx.coroutines.delay
@@ -80,7 +80,7 @@ fun RaceScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val race = remember(strokes, gait, courseNumber) { Race(strokes, gait, makeCourse(courseNumber.toLong())) }
+    val race = remember(strokes, gait, courseNumber) { Race(strokes, gait, courseNumbered(courseNumber)) }
     var status by remember(race) { mutableStateOf(statusOf(race)) }
     val textMeasurer = rememberTextMeasurer()
     val buzzer = rememberBuzzer()

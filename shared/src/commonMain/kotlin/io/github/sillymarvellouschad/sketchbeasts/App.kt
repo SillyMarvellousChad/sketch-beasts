@@ -30,6 +30,7 @@ import io.github.sillymarvellouschad.sketchbeasts.play.BeastRaceScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.LearnScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.RaceScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.ResultsScreen
+import io.github.sillymarvellouschad.sketchbeasts.race.COURSE_COUNT
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.Racer
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
@@ -37,6 +38,7 @@ import io.github.sillymarvellouschad.sketchbeasts.save.BeastNames
 import io.github.sillymarvellouschad.sketchbeasts.save.Storage
 import io.github.sillymarvellouschad.sketchbeasts.save.rememberStorage
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
+import io.github.sillymarvellouschad.sketchbeasts.title.HowToPlayScreen
 import io.github.sillymarvellouschad.sketchbeasts.title.TitleScreen
 
 /** Every drawing learns from the same seed, so the same drawing learns the same way anywhere. */
@@ -186,8 +188,14 @@ private fun MenuScreen(
                 onDraw = { game.screen = Screen.Draw },
                 onBeasts = game::openGallery,
                 onLeaderboard = { game.screen = Screen.Leaderboard },
+                onHowToPlay = { game.screen = Screen.HowToPlay },
                 modifier = modifier,
+                newPlayer = game.book.beasts.isEmpty(),
             )
+        }
+
+        Screen.HowToPlay -> {
+            HowToPlayScreen(onDraw = { game.screen = Screen.Draw }, onBack = game::back, modifier = modifier)
         }
 
         Screen.Leaderboard -> {
@@ -303,7 +311,7 @@ private class Game(
     }
 
     fun nextCourse() {
-        courseNumber++
+        courseNumber = courseNumber % COURSE_COUNT + 1
         screen = Screen.Race
     }
 
@@ -360,7 +368,7 @@ private class Game(
     }
 
     fun nextBeastRaceCourse() {
-        beastRaceCourse++
+        beastRaceCourse = beastRaceCourse % COURSE_COUNT + 1
         screen = Screen.BeastRace
     }
 

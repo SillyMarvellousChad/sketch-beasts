@@ -1,7 +1,7 @@
 package io.github.sillymarvellouschad.sketchbeasts
 
 /** The screens of the game. */
-internal enum class Screen { Title, Draw, Gallery, Learn, Race, Results, BeastRace, BeastRaceResults, Leaderboard }
+internal enum class Screen { Title, Draw, Gallery, Learn, Race, Results, BeastRace, BeastRaceResults, Leaderboard, HowToPlay }
 
 /**
  * Where Back goes from this screen: the phone's back gesture, the Back buttons on screen,
@@ -23,4 +23,5 @@ internal fun Screen.back(beforeGallery: Screen): Screen? =
         Screen.Results -> Screen.Learn
         Screen.BeastRace, Screen.BeastRaceResults -> Screen.Gallery
         Screen.Leaderboard -> Screen.Title
+        Screen.HowToPlay -> Screen.Title
     }

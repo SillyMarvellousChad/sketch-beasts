@@ -10,7 +10,7 @@ different ways of wriggling, keeps what works, and gets better while you watch.
 
 <p align="center"><img src="docs/images/learning.gif" width="480" alt="A drawn dog with googly eyes tumbling along as it learns to walk, while the top bar counts the attempts and its best distance grows from 1.7 to 16.2 metres"></p>
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 93% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 94% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
@@ -24,8 +24,12 @@ shared between them.
 | <img src="docs/images/pick.png" width="240" alt="Picking racers in My beasts: Rocket in black, Brave Bean in red and Wobbly Pancake in blue, each card bordered in its racing ink"> | <img src="docs/images/beast-race.png" width="240" alt="Rocket crossing the finish line with its name above it, a card saying 1st, Rocket, 7.2 seconds, and a See results button, while the track along the top shows the red and blue beasts behind"> | <img src="docs/images/finishing-order.png" width="240" alt="Rocket wins: 1st Rocket in 7.2 seconds, 2nd Wobbly Pancake in 40.4 seconds, 3rd Brave Bean, which got 62% of the way"> |
 | **9. Name your beast** | **10. Leaderboard** | **11. Shape tools** |
 | <img src="docs/images/rename.png" width="240" alt="The Name your beast box over My beasts, with the old name, Brave Bean, selected ready to type over"> | <img src="docs/images/leaderboard.png" width="240" alt="The leaderboard: furthest walk, 1st Rocket 47.1 metres, 2nd Brave Bean, 3rd Wobbly Pancake, and fastest on course 1, 1st Rocket 7.2 seconds, 2nd Wobbly Pancake 40.4 seconds"> | <img src="docs/images/shapes.png" width="240" alt="The drawing paper with the tool buttons above it, pen, line, box, oval and triangle, and a beast made of a box body, an oval head with a triangle hat, straight legs and a pen-drawn tail"> |
+| **12. How to play** | **13. Log Hop** | **14. Ski Jump** |
+| <img src="docs/images/how-to-play.png" width="240" alt="The How to play guide: numbered steps for drawing a beast, watching it learn to walk, racing it and earning three stars"> | <img src="docs/images/log-hop.png" width="240" alt="Course 2, Log Hop: a beast racing past a half-buried log, with a faded tree and grass in the background"> | <img src="docs/images/ski-jump.png" width="240" alt="Course 7, Ski Jump: two beasts at the foot of a long snowy ramp, with pine trees and snowflakes"> |
 
 ## Try it in two minutes
+
+New here? The app has a **How to play** guide on its title screen. Or follow these steps:
 
 1. **Draw.** Press **Draw a beast**, draw a body, some legs and a tail, then press **Go**.
    Draw freehand with the pen, or use the buttons above the paper to drag out straight
@@ -34,8 +38,10 @@ shared between them.
    The creature on screen replays its best attempt. Learning stops after 60 attempts,
    which took about a minute on an Android emulator. On a phone, a little buzz marks each
    new best, and a longer one cheers when it's done.
-3. **Race it.** Press **Race** at any time. It walks the way it learned, over hills. Tap
-   the paper or press **Hop** to help it. You get five hops and 60 seconds. The results
+3. **Race it.** Press **Race** at any time. It walks the way it learned, over one of ten
+   courses, from *Meadow Stroll* to the *Grand Finale*, with logs, rocks, steps, walls, a
+   hollow and a ski jump in the way. Tap the paper or press **Hop** to help it. You get five
+   hops and 60 seconds. The results
    show its time and up to three stars: for finishing, for finishing in under 30 seconds,
    and for finishing without a single hop.
 4. **Press Back** to let it learn some more, or to change the drawing. The phone's back
@@ -138,7 +144,11 @@ your strokes → dots and springs → muscles → physics → learning → race
   random changes to the best one, and keeps any change that walks further. This is called
   *hill climbing*. Each attempt is 16 seconds of simulated walking, run in small slices so
   the screen stays smooth.
-- **Racing.** Courses are made from a number, so the same number always makes the same hills.
+- **Racing.** There are ten courses, designed by hand, each with its own name, obstacles and
+  scenery. The ground can't have overhangs, so obstacles are part of its shape: a log is a
+  round bump, a wall is a bump with steep sides. The trees, clouds and snow are only drawn,
+  so they can't get in the way. A test races the title bug over every course, hopping when
+  it gets stuck, to check that every course can be finished.
 - **The title screen.** The bug walking across it learned its walk with the same trainer
   as every beast. Its best gait is written into the code, so the title doesn't have to
   learn for a minute first, and a test checks on every platform that it still walks the
@@ -173,8 +183,8 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 3,629 | **93%** |
-| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 6% |
+| Shared by every platform (`shared/src/commonMain`) | 4,372 | **94%** |
+| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 5% |
 | Android, Desktop and Web launchers | 54 | 1% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
@@ -207,9 +217,9 @@ Android's tests run them on the computer's JVM.
 | `shared/src/commonMain/…/engine` | Physics: particles, springs, ground |
 | `shared/src/commonMain/…/creature` | Drawings into creatures, muscles, gaits, googly eyes |
 | `shared/src/commonMain/…/learning` | Random numbers and the gait trainer |
-| `shared/src/commonMain/…/title` | The title screen and its walking bug |
-| `shared/src/commonMain/…/race` | Courses, race rules, stars and beast races |
-| `shared/src/commonMain/…/play` | The learning, race, results and beast race screens |
+| `shared/src/commonMain/…/title` | The title screen, its walking bug, and the How to play guide |
+| `shared/src/commonMain/…/race` | The ten courses, race rules, stars and beast races |
+| `shared/src/commonMain/…/play` | The learning, race, results and beast race screens, and the courses' scenery |
 | `shared/src/commonMain/…/share` | Creature codes, and the Share and Load buttons |
 | `shared/src/commonMain/…/feel` | Buzzes |
 | `shared/src/commonMain/…/save` | The book of kept beasts, their names, the leaderboard, and how it's all written as text |

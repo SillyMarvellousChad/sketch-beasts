@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.play.metres
 import io.github.sillymarvellouschad.sketchbeasts.play.ordinal
 import io.github.sillymarvellouschad.sketchbeasts.play.secondsText
+import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
 import io.github.sillymarvellouschad.sketchbeasts.save.Leaderboard
 import io.github.sillymarvellouschad.sketchbeasts.save.Standing
@@ -78,7 +79,7 @@ fun LeaderboardScreen(
                     item { ListTitle("Furthest walk") }
                     items(walkers, key = { "walk ${it.code}" }) { StandingLine(it, metres(it.score)) }
                     for (course in courses) {
-                        item(key = "course $course") { ListTitle("Fastest on course $course") }
+                        item(key = "course $course") { ListTitle("Fastest on course $course: ${courseNumbered(course).name}") }
                         items(
                             Leaderboard.fastestOn(book, course),
                             key = { "course $course ${it.code}" },

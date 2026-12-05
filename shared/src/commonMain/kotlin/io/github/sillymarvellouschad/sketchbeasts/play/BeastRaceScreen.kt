@@ -46,7 +46,7 @@ import io.github.sillymarvellouschad.sketchbeasts.race.BeastRace
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceState
 import io.github.sillymarvellouschad.sketchbeasts.race.Racer
-import io.github.sillymarvellouschad.sketchbeasts.race.makeCourse
+import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.RACER_INKS
@@ -81,7 +81,7 @@ fun BeastRaceScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val race = remember(racers, courseNumber) { BeastRace(racers, makeCourse(courseNumber.toLong())) }
+    val race = remember(racers, courseNumber) { BeastRace(racers, courseNumbered(courseNumber)) }
     val eyes = remember(race) { race.races.map { GooglyEyes(it.creature) } }
     // The racers' numbers in the order they crossed the line.
     val finishers = remember(race) { mutableStateListOf<Int>() }

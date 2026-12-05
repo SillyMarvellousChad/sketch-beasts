@@ -18,10 +18,20 @@ private const val LONGEST_SLOPE = 180.0
 private const val HIGHEST_HILL = -120.0
 private const val DEEPEST_VALLEY = 60.0
 
-/** A race track: [ground] to cross, and the [length] a creature has to travel to finish. */
+/**
+ * A race track: [ground] to cross, and the [length] a creature has to travel to finish.
+ *
+ * @param name what the course is called, like "Log Hop".
+ * @param obstacles the logs, rocks and walls in the way. They're part of the [ground]'s
+ *   shape; this list says what to draw on top of them.
+ * @param scenery things drawn along the course that the beasts never touch.
+ */
 class Course(
     val ground: HillyGround,
     val length: Double,
+    val name: String = "",
+    val obstacles: List<Obstacle> = emptyList(),
+    val scenery: List<Scenery> = emptyList(),
 )
 
 /**

@@ -21,7 +21,7 @@ internal object TitleBeast {
 
     /** The walk the bug learned. */
     @Suppress("MagicNumber") // Learned numbers, copied from the trainer.
-    private val LEARNED_GAIT =
+    val GAIT =
         Gait(
             cyclesPerSecond = 2.11715763860597,
             rhythms =
@@ -38,5 +38,5 @@ internal object TitleBeast {
         )
 
     /** A fresh bug standing on flat ground, set up exactly as it was while it learned. */
-    fun newWalker(): Walker = GaitTrainer(checkNotNull(CreatureCode.decode(CODE)), seed = 0L).newWalker(LEARNED_GAIT)
+    fun newWalker(): Walker = GaitTrainer(checkNotNull(CreatureCode.decode(CODE)), seed = 0L).newWalker(GAIT)
 }

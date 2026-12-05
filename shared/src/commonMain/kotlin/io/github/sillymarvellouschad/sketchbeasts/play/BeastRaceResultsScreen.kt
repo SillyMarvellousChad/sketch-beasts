@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.gallery.BeastPicture
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.Racer
+import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
 import io.github.sillymarvellouschad.sketchbeasts.race.finishingOrder
 import io.github.sillymarvellouschad.sketchbeasts.race.places
 import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
@@ -82,6 +83,7 @@ fun BeastRaceResultsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
                 Text(headlineOf(racers[winner].name, outcomes[winner]), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
+                Text(courseNumbered(outcomes[winner].course).name, style = MaterialTheme.typography.titleSmall, color = INK_COLOR)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (index in order) {
                         PlaceLine(places[index], index, racers[index], outcomes[index])
@@ -145,8 +147,12 @@ private fun boastAbout(
 ): String {
     val seconds = outcome.finishSeconds
     return if (seconds != null) {
-        "My Sketch Beasts raced on course ${outcome.course}, and $name won in ${secondsText(seconds)}! Can yours beat it?"
+        "My Sketch Beasts raced on course ${outcome.course}, ${courseNumbered(
+            outcome.course,
+        ).name}, and $name won in ${secondsText(seconds)}! Can yours beat it?"
     } else {
-        "My Sketch Beasts raced on course ${outcome.course}, and $name got ${percentOf(outcome)}% of the way. Can yours do better?"
+        "My Sketch Beasts raced on course ${outcome.course}, ${courseNumbered(
+            outcome.course,
+        ).name}, and $name got ${percentOf(outcome)}% of the way. Can yours do better?"
     }
 }

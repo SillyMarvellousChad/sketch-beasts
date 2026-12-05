@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.gallery.BeastPicture
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.Star
+import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
 import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
 import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
@@ -97,6 +98,7 @@ fun ResultsScreen(
             ) {
                 BeastPicture(creatureCode, Modifier.size(160.dp))
                 Text(headlineOf(outcome), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
+                Text(courseNumbered(outcome.course).name, style = MaterialTheme.typography.titleSmall, color = INK_COLOR)
                 RecordLine(outcome, previousBest)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (star in Star.entries) {
@@ -203,9 +205,13 @@ private fun boastAbout(
 ): String {
     val seconds = outcome.finishSeconds
     return if (seconds != null) {
-        "My Sketch Beast $name finished course ${outcome.course} in ${secondsText(seconds)} and earned " +
+        "My Sketch Beast $name finished course ${outcome.course}, ${courseNumbered(
+            outcome.course,
+        ).name}, in ${secondsText(seconds)} and earned " +
             "${outcome.stars.size} of ${Star.entries.size} stars! Can yours beat it?"
     } else {
-        "My Sketch Beast $name got ${percentOf(outcome)}% of the way along course ${outcome.course}. Can yours do better?"
+        "My Sketch Beast $name got ${percentOf(
+            outcome,
+        )}% of the way along course ${outcome.course}, ${courseNumbered(outcome.course).name}. Can yours do better?"
     }
 }

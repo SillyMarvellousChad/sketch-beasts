@@ -3,6 +3,7 @@ package io.github.sillymarvellouschad.sketchbeasts.title
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -49,13 +50,17 @@ private val BUTTON_WIDTH = 320.dp
 /**
  * The first screen: the name of the game, what it's about, and a bug walking along to
  * show it. The bug's walk was learned, not written by hand, just like the player's will be.
+ *
+ * @param newPlayer whether the player hasn't made a beast yet, so it suggests How to play.
  */
 @Composable
 fun TitleScreen(
     onDraw: () -> Unit,
     onBeasts: () -> Unit,
     onLeaderboard: () -> Unit,
+    onHowToPlay: () -> Unit,
     modifier: Modifier = Modifier,
+    newPlayer: Boolean = false,
 ) {
     val demo = remember { Demo() }
     val buttonSize = Modifier.widthIn(max = BUTTON_WIDTH).fillMaxWidth()
@@ -86,14 +91,26 @@ fun TitleScreen(
             drawDemo(demo)
         }
         Text("This bug taught itself to walk. Yours will too.", style = MaterialTheme.typography.bodySmall, color = INK_COLOR)
+        if (newPlayer) {
+            Text(
+                "New here? Start with How to play.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
         Button(onClick = onDraw, modifier = buttonSize) {
             Text("Draw a beast")
         }
         OutlinedButton(onClick = onBeasts, modifier = buttonSize) {
             Text("My beasts")
         }
-        OutlinedButton(onClick = onLeaderboard, modifier = buttonSize) {
-            Text("Leaderboard")
+        Row(modifier = buttonSize, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onLeaderboard, modifier = Modifier.weight(1f)) {
+                Text("Leaderboard")
+            }
+            OutlinedButton(onClick = onHowToPlay, modifier = Modifier.weight(1f)) {
+                Text("How to play")
+            }
         }
     }
 }

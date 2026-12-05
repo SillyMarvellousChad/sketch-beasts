@@ -50,4 +50,9 @@ class ScreenTest {
     fun theLeaderboardGoesBackToTheTitle() {
         assertEquals(Screen.Title, Screen.Leaderboard.back(beforeGallery = Screen.Draw))
     }
+
+    @Test
+    fun howToPlayGoesBackToTheTitle() {
+        assertEquals(Screen.Title, Screen.HowToPlay.back(beforeGallery = Screen.Draw))
+    }
 }

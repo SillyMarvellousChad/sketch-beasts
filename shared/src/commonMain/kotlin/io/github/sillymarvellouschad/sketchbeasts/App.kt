@@ -33,13 +33,16 @@ import io.github.sillymarvellouschad.sketchbeasts.play.ResultsScreen
 import io.github.sillymarvellouschad.sketchbeasts.race.COURSE_COUNT
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.Racer
+import io.github.sillymarvellouschad.sketchbeasts.race.places
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastNames
 import io.github.sillymarvellouschad.sketchbeasts.save.Storage
 import io.github.sillymarvellouschad.sketchbeasts.save.rememberStorage
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
 import io.github.sillymarvellouschad.sketchbeasts.title.HowToPlayScreen
+import io.github.sillymarvellouschad.sketchbeasts.title.STARTER_BEAST_CODE
 import io.github.sillymarvellouschad.sketchbeasts.title.TitleScreen
+import io.github.sillymarvellouschad.sketchbeasts.ui.SketchBeastsTheme
 
 /** Every drawing learns from the same seed, so the same drawing learns the same way anywhere. */
 private const val LEARNING_SEED = 2026L
@@ -58,7 +61,7 @@ fun App(
     modifier: Modifier = Modifier,
     startCode: String? = null,
 ) {
-    MaterialTheme {
+    SketchBeastsTheme {
         val storage = rememberStorage()
         val game = remember(storage) { Game(storage) }
         val density = LocalDensity.current.density
@@ -142,6 +145,7 @@ private fun CurrentScreen(
                 onRace = game::race,
                 onBack = game::back,
                 modifier = modifier,
+                showTips = game.isNewPlayer,
             )
         }
 
@@ -153,6 +157,7 @@ private fun CurrentScreen(
                 onRaceOver = game::raceOver,
                 onBack = game::back,
                 modifier = modifier,
+                showTips = game.isNewPlayer,
             )
         }
 
@@ -166,6 +171,7 @@ private fun CurrentScreen(
                 onNextCourse = game::nextCourse,
                 onLearn = { game.screen = Screen.Learn },
                 modifier = modifier,
+                beast = game.book[game.creatureCode],
             )
         }
 
@@ -186,6 +192,7 @@ private fun MenuScreen(
         Screen.Title -> {
             TitleScreen(
                 onDraw = { game.screen = Screen.Draw },
+                onStarter = { game.load(STARTER_BEAST_CODE, density) },
                 onBeasts = game::openGallery,
                 onLeaderboard = { game.screen = Screen.Leaderboard },
                 onHowToPlay = { game.screen = Screen.HowToPlay },
@@ -335,6 +342,9 @@ private class Game(
         name: String,
     ) = changeBook { it.withName(code, name) }
 
+    /** Whether the player is on their first beast, so the screens explain what's happening. */
+    val isNewPlayer: Boolean get() = book.beasts.size <= 1
+
     /** What the beast on the go is called. */
     val beastName: String get() = book[creatureCode]?.displayName ?: BeastNames.defaultFor(creatureCode)
 
@@ -362,6 +372,11 @@ private class Game(
     fun beastRaceOver(outcomes: List<RaceOutcome>) {
         for ((racer, outcome) in racers.zip(outcomes)) {
             outcome.finishSeconds?.let { seconds -> changeBook { it.withTime(racer.code, outcome.course, seconds) } }
+        }
+        // Every beast in first place that crossed the line wins. Usually there's one; a dead heat shares it.
+        val places = places(outcomes)
+        for ((index, racer) in racers.withIndex()) {
+            if (places[index] == 1 && outcomes[index].finishSeconds != null) changeBook { it.withWin(racer.code) }
         }
         beastRaceOutcomes = outcomes
         screen = Screen.BeastRaceResults

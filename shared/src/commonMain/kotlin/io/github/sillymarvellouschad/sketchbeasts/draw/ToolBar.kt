@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.sillymarvellouschad.sketchbeasts.ui.CORAL
 
 /** A row of buttons for choosing what to draw with: the pen, or a shape to drag out. */
 @Composable
@@ -36,6 +39,11 @@ internal fun ToolBar(
             OutlinedIconToggleButton(
                 checked = each == tool,
                 onCheckedChange = { onTool(each) },
+                colors =
+                    IconButtonDefaults.outlinedIconToggleButtonColors(
+                        checkedContainerColor = CORAL,
+                        checkedContentColor = Color.White,
+                    ),
                 modifier = Modifier.semantics { contentDescription = nameOf(each) },
             ) {
                 ToolIcon(each, Modifier.size(24.dp))

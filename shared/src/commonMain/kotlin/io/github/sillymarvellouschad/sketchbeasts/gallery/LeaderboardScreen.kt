@@ -33,8 +33,10 @@ import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
 import io.github.sillymarvellouschad.sketchbeasts.save.Leaderboard
 import io.github.sillymarvellouschad.sketchbeasts.save.Standing
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 
 /** The widest the lists get, so they stay easy to read across a desktop window. */
 private val LIST_WIDTH = 560.dp
@@ -58,7 +60,7 @@ fun LeaderboardScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = onBack) {
+            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
                 Text("Back")
             }
             Text("Leaderboard", style = MaterialTheme.typography.titleMedium)

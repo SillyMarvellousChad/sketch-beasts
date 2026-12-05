@@ -6,7 +6,7 @@ import io.github.sillymarvellouschad.sketchbeasts.creature.Rhythm
 /** The first line of a saved book, so old or foreign text isn't mistaken for one. */
 private const val HEADER = "sketch-beasts 1"
 
-/** Splits a beast's line into its code, best distance, best times, walk and name. */
+/** Splits a beast's line into its code, best distance, best times, walk, name and wins. */
 private const val FIELD_GAP = ';'
 
 /** Splits the best times from each other. */
@@ -19,7 +19,7 @@ private const val COURSE_GAP = '='
 private const val NUMBER_GAP = ' '
 
 /** How many parts each beast's line has now. */
-private const val FIELDS = 5
+private const val FIELDS = 6
 
 /** How many parts lines had before walks were kept. They still read, without a walk or a name. */
 private const val FIELDS_BEFORE_WALKS = 3
@@ -29,6 +29,9 @@ private const val WALK_FIELD = 3
 
 /** Which part of a line is the name. */
 private const val NAME_FIELD = 4
+
+/** Which part of a line is how many beast races it has won. */
+private const val WINS_FIELD = 5
 
 /** A walk is written as its beat, then a phase and a strength for each muscle group. */
 private const val NUMBERS_IN_A_WALK = 1 + 2 * Gait.MUSCLE_GROUPS
@@ -41,6 +44,7 @@ private const val NUMBERS_IN_A_WALK = 1 + 2 * Gait.MUSCLE_GROUPS
  * @param bestTimes its fastest time on each course it has finished, in seconds.
  * @param gait the walk that took it [bestDistance], so it can race without learning again.
  * @param name the name the player gave it, or null if they haven't.
+ * @param wins how many beast races it has won.
  */
 data class SavedBeast(
     val code: String,
@@ -48,6 +52,7 @@ data class SavedBeast(
     val bestTimes: Map<Int, Double> = emptyMap(),
     val gait: Gait? = null,
     val name: String? = null,
+    val wins: Int = 0,
 ) {
     /** A beast can race other beasts once it has learned a walk. */
     val canRace: Boolean get() = gait != null
@@ -112,6 +117,9 @@ data class BeastBook(
         name: String,
     ): BeastBook = changing(code) { it.copy(name = BeastNames.tidy(name)) }
 
+    /** Remembers that the beast won a beast race. */
+    fun withWin(code: String): BeastBook = changing(code) { it.copy(wins = it.wins + 1) }
+
     fun without(code: String): BeastBook = BeastBook(beasts.filter { it.code != code })
 
     fun toText(): String =
@@ -120,7 +128,8 @@ data class BeastBook(
             for (beast in beasts) {
                 val times = beast.bestTimes.entries.joinToString("$TIME_GAP") { (course, seconds) -> "$course$COURSE_GAP$seconds" }
                 val walk = beast.gait?.let(::walkText).orEmpty()
-                val fields = listOf(beast.code, beast.bestDistance?.toString().orEmpty(), times, walk, beast.name.orEmpty())
+                val wins = if (beast.wins > 0) beast.wins.toString() else ""
+                val fields = listOf(beast.code, beast.bestDistance?.toString().orEmpty(), times, walk, beast.name.orEmpty(), wins)
                 appendLine(fields.joinToString("$FIELD_GAP"))
             }
         }
@@ -149,7 +158,8 @@ data class BeastBook(
                 val (code, distance, times) = fields
                 val walk = fields.getOrNull(WALK_FIELD)?.takeIf { it.isNotEmpty() }?.let(::readWalk)
                 val name = fields.getOrNull(NAME_FIELD)?.let(BeastNames::tidy)
-                SavedBeast(code, distance.takeIf { it.isNotEmpty() }?.toDouble(), readTimes(times), walk, name)
+                val wins = fields.getOrNull(WINS_FIELD)?.takeIf { it.isNotEmpty() }?.toInt() ?: 0
+                SavedBeast(code, distance.takeIf { it.isNotEmpty() }?.toDouble(), readTimes(times), walk, name, wins)
             }.getOrNull()
 
         /** Reads best times like `1=26.4,3=41.1`. Throws if they don't make sense. */

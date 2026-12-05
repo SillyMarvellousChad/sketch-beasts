@@ -33,13 +33,17 @@ private val FLAG_COLOR = Color(0xFFD7263D)
 /** How high the clouds float, in world units above the start. */
 private const val CLOUD_HEIGHT = 330.0
 
+/** How far apart the meadow's grass tufts and clouds are on the learning screen. */
+private const val MEADOW_GRASS = 150.0
+private const val MEADOW_CLOUDS = 700.0
+
 /** Props this far outside the screen are drawn too, so big ones don't pop in at the edges. */
 private const val DRAW_MARGIN = 200.0
 
 /** Draws the sun in the top corner of the screen, on courses that have one. It doesn't move with the camera. */
 internal fun DrawScope.drawSun(course: Course) {
     if (course.scenery.none { it.prop == Prop.Sun }) return
-    val middle = Offset(size.width - 56.dp.toPx(), 64.dp.toPx())
+    val middle = Offset(size.width - 56.dp.toPx(), 150.dp.toPx())
     val radius = 22.dp.toPx()
     drawCircle(SUN_COLOR, radius, middle)
     for (ray in 0 until 12) {
@@ -74,6 +78,26 @@ internal fun DrawScope.drawScenery(
             Prop.Flag -> drawPennant(ground)
             Prop.Sun -> Unit
         }
+    }
+}
+
+/**
+ * Doodles a meadow on flat ground at y = 0 between [leftEdge] and [rightEdge]: grass tufts
+ * and a few clouds, so the learning screen isn't bare paper. Call it inside the camera's move.
+ */
+internal fun DrawScope.drawMeadow(
+    leftEdge: Double,
+    rightEdge: Double,
+) {
+    var grass = kotlin.math.floor((leftEdge - DRAW_MARGIN) / MEADOW_GRASS) * MEADOW_GRASS
+    while (grass < rightEdge + DRAW_MARGIN) {
+        drawGrass(Offset(grass.toFloat() * density, 0f))
+        grass += MEADOW_GRASS
+    }
+    var cloud = kotlin.math.floor((leftEdge - DRAW_MARGIN) / MEADOW_CLOUDS) * MEADOW_CLOUDS
+    while (cloud < rightEdge + DRAW_MARGIN) {
+        drawCloud(Offset(cloud.toFloat() * density, (-CLOUD_HEIGHT).toFloat() * density))
+        cloud += MEADOW_CLOUDS
     }
 }
 

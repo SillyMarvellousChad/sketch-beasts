@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -32,7 +34,7 @@ fun ShareButton(
             note = null
         }
     }
-    OutlinedButton(onClick = { note = sharer.share(message()) }, modifier = modifier) {
+    RoleButton(onClick = { note = sharer.share(message()) }, role = ButtonRole.Info, modifier = modifier) {
         Text(note ?: "Share")
     }
 }

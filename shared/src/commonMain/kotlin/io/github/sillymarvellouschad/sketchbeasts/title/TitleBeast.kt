@@ -7,6 +7,12 @@ import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
 
 /**
+ * A ready-made beast for players who want to see the game before drawing: a dog with a box
+ * body, a round head, four legs and a tail.
+ */
+internal const val STARTER_BEAST_CODE = "AQUnKsQqxGsnaycqDf8d-yvvNt46zjbCK74dwg7OBN4A7wT7Dv8dAjtrNK0CXGtZrQKWa5qtArdrvq0CJzAACQ"
+
+/**
  * The bug that walks across the title screen: a flat oval body on five short legs.
  *
  * Nobody wrote its walk by hand. It was taught by the same [GaitTrainer] as every

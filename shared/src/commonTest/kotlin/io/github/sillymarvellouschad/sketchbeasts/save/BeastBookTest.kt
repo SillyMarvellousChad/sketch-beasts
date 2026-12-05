@@ -146,7 +146,7 @@ class BeastBookTest {
             this line is broken
             AAAA;lots;
             BBBB;12.5;1=oops
-            DDDD;;;;;
+            DDDD;;;;;;
             EEEE;;1=2=3
             CCCC;;
             """.trimIndent()

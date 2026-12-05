@@ -10,18 +10,18 @@ different ways of wriggling, keeps what works, and gets better while you watch.
 
 <p align="center"><img src="docs/images/learning.gif" width="480" alt="A drawn dog with googly eyes tumbling along as it learns to walk, while the top bar counts the attempts and its best distance grows from 1.7 to 16.2 metres"></p>
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 94% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 95% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
 
 | The title | 1. Draw | 2. Learn |
 |:---:|:---:|:---:|
-| <img src="docs/images/title.png" width="240" alt="The title screen: Sketch Beasts, a tagline, and a bug with googly eyes walking along, above the Draw a beast and My beasts buttons"> | <img src="docs/images/draw.png" width="240" alt="A drawn dog with a box body, a round head, four legs and a tail"> | <img src="docs/images/learn.png" width="240" alt="The dog doing a handstand as it learns, at attempt 11 with a best of 16.2 metres"> |
+| <img src="docs/images/title.png" width="240" alt="The title screen: Sketch Beasts, a bug with googly eyes walking along, a challenge card asking whether a triangle can finish Log Hop, and buttons to draw a beast, try a starter beast, see My beasts, the leaderboard and How to play"> | <img src="docs/images/draw.png" width="240" alt="A drawn dog with a box body, a round head, four legs and a tail"> | <img src="docs/images/learn.png" width="240" alt="Learning: a LEARNING header with a tip for new players, a green NEW BEST 12.6 m stamp, and the dog tumbling along over doodled grass"> |
 | **3. Race** | **4. Results** | **5. My beasts** |
-| <img src="docs/images/race.png" width="240" alt="The dog bounding over the hills, 5 seconds into the race with five hops left"> | <img src="docs/images/results.png" width="240" alt="The results: finished in 13.1 seconds, its best time, and all three stars"> | <img src="docs/images/gallery.png" width="240" alt="My beasts: Rocket, Brave Bean and Wobbly Pancake drawn small with googly eyes, each with its name, how far it walked, its course times, and Rename and Forget buttons"> |
+| <img src="docs/images/race.png" width="240" alt="The dog bounding over the hills, 5 seconds into the race with five hops left"> | <img src="docs/images/results.png" width="240" alt="The results: FINISHED IN 16.1 S on Meadow Stroll, a new best time, all three stars, a tiny cheering bug, and the beast's passport: Sneaky Bagel, Leggy and speedy, best walk 25.1 metres, fastest course Meadow Stroll, no race wins yet"> | <img src="docs/images/gallery.png" width="240" alt="My beasts: Wobbly Pancake, Chunky and steady, and Sneaky Bagel, Leggy and speedy, each with its records and Rename and Forget buttons, above the Race beasts button"> |
 | **6. Pick racers** | **7. Beast race** | **8. Finishing order** |
-| <img src="docs/images/pick.png" width="240" alt="Picking racers in My beasts: Rocket in black, Brave Bean in red and Wobbly Pancake in blue, each card bordered in its racing ink"> | <img src="docs/images/beast-race.png" width="240" alt="Rocket crossing the finish line with its name above it, a card saying 1st, Rocket, 7.2 seconds, and a See results button, while the track along the top shows the red and blue beasts behind"> | <img src="docs/images/finishing-order.png" width="240" alt="Rocket wins: 1st Rocket in 7.2 seconds, 2nd Wobbly Pancake in 40.4 seconds, 3rd Brave Bean, which got 62% of the way"> |
+| <img src="docs/images/pick.png" width="240" alt="Picking racers in My beasts: Rocket in black, Brave Bean in red and Wobbly Pancake in blue, each card bordered in its racing ink"> | <img src="docs/images/beast-race.png" width="240" alt="A beast race on course 1, Meadow Stroll: the course header, a live list saying 1st Sneaky Bagel and 2nd Wobbly Pancake in their racing colours, and a track along the top"> | <img src="docs/images/finishing-order.png" width="240" alt="Rocket wins: 1st Rocket in 7.2 seconds, 2nd Wobbly Pancake in 40.4 seconds, 3rd Brave Bean, which got 62% of the way"> |
 | **9. Name your beast** | **10. Leaderboard** | **11. Shape tools** |
 | <img src="docs/images/rename.png" width="240" alt="The Name your beast box over My beasts, with the old name, Brave Bean, selected ready to type over"> | <img src="docs/images/leaderboard.png" width="240" alt="The leaderboard: furthest walk, 1st Rocket 47.1 metres, 2nd Brave Bean, 3rd Wobbly Pancake, and fastest on course 1, 1st Rocket 7.2 seconds, 2nd Wobbly Pancake 40.4 seconds"> | <img src="docs/images/shapes.png" width="240" alt="The drawing paper with the tool buttons above it, pen, line, box, oval and triangle, and a beast made of a box body, an oval head with a triangle hat, straight legs and a pen-drawn tail"> |
 | **12. How to play** | **13. Log Hop** | **14. Ski Jump** |
@@ -32,6 +32,7 @@ shared between them.
 New here? The app has a **How to play** guide on its title screen. Or follow these steps:
 
 1. **Draw.** Press **Draw a beast**, draw a body, some legs and a tail, then press **Go**.
+   (Or press **Starter beast** to try a ready-made dog first.)
    Draw freehand with the pen, or use the buttons above the paper to drag out straight
    lines, boxes, ovals and triangles. Every beast gets a pair of googly eyes.
 2. **Watch it learn.** The top bar counts the attempts and shows the best distance so far.
@@ -49,6 +50,7 @@ New here? The app has a **How to play** guide on its title screen. Or follow the
 5. **Find it again.** Every beast you make is kept, with its best walk and race times.
    Press **Beasts** on the drawing screen to see them all, and tap one to bring it back.
    Each beast starts with a name like *Sneaky Bagel*; press **Rename** to give it your own.
+   Its card also gives it a little title, like *Leggy & speedy* or *Race champion*.
 6. **Race your beasts against each other.** In **My beasts**, press **Race beasts**, tap two
    to four beasts that have learned to walk, and press **Race!** Each runs in its own ink
    with its name above it. As each one crosses the line, a card shows its place, and
@@ -162,6 +164,12 @@ your strokes → dots and springs → muscles → physics → learning → race
 - **Saving.** Every beast is kept as its code, its records, the walk it learned and its
   name, one line of text each. A beast brought back from the gallery learns again from the start, and
   because learning always comes out the same, it gets exactly as good as before.
+- **Personality.** A beast's title comes from its drawing (tall, long, leggy or chunky) and
+  how well it walks, until it earns *Course explorer* or *Race champion*. After a race, its
+  passport shows its best walk, fastest course and race wins.
+- **Colours mean something.** Violet buttons move you forward, green celebrates, coral is
+  for making and playing, blue is for help and sharing, and red throws things away. The
+  paper and ink stay in charge.
 - **Names.** A beast's first name comes from its code, mixed into a number with plain whole
   number sums that every platform does the same way, so a friend's copy has the same name.
   A test checks the name on every platform.
@@ -183,8 +191,8 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 4,372 | **94%** |
-| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 5% |
+| Shared by every platform (`shared/src/commonMain`) | 4,969 | **95%** |
+| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 4% |
 | Android, Desktop and Web launchers | 54 | 1% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24

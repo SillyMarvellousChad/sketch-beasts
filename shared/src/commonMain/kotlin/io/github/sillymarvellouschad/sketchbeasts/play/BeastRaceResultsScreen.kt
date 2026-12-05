@@ -31,9 +31,13 @@ import io.github.sillymarvellouschad.sketchbeasts.race.finishingOrder
 import io.github.sillymarvellouschad.sketchbeasts.race.places
 import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
 import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.FOREST_GREEN
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.InkHeader
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.RACER_INKS
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 
 /** Hundredths in a whole, for percentages. */
 private const val PERCENT = 100
@@ -65,7 +69,7 @@ fun BeastRaceResultsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = onBack) {
+            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
                 Text("My beasts")
             }
             Text("Course ${outcomes[winner].course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -82,23 +86,25 @@ fun BeastRaceResultsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
-                Text(headlineOf(racers[winner].name, outcomes[winner]), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
+                val someoneFinished = outcomes[winner].finishSeconds != null
+                InkHeader(headlineOf(racers[winner].name, outcomes[winner]), color = if (someoneFinished) FOREST_GREEN else INK_COLOR)
                 Text(courseNumbered(outcomes[winner].course).name, style = MaterialTheme.typography.titleSmall, color = INK_COLOR)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (index in order) {
                         PlaceLine(places[index], index, racers[index], outcomes[index])
                     }
                 }
+                if (someoneFinished) CheerDoodle()
             }
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         ) {
-            OutlinedButton(onClick = onRaceAgain) {
+            RoleButton(onClick = onRaceAgain, role = ButtonRole.Quiet) {
                 Text("Race again")
             }
-            Button(onClick = onNextCourse) {
+            RoleButton(onClick = onNextCourse, role = ButtonRole.Forward) {
                 Text("Next course")
             }
         }

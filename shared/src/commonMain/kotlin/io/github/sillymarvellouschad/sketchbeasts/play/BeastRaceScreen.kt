@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,9 +49,13 @@ import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceState
 import io.github.sillymarvellouschad.sketchbeasts.race.Racer
 import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
+import io.github.sillymarvellouschad.sketchbeasts.race.finishingOrder
+import io.github.sillymarvellouschad.sketchbeasts.race.places
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.RACER_INKS
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -86,6 +92,8 @@ fun BeastRaceScreen(
     // The racers' numbers in the order they crossed the line.
     val finishers = remember(race) { mutableStateListOf<Int>() }
     var tenths by remember(race) { mutableIntStateOf(0) }
+    // Who's where right now: each racer's number and place, leader first.
+    var standings by remember(race) { mutableStateOf(standingsOf(race, courseNumber)) }
     var over by remember(race) { mutableStateOf(false) }
     val textMeasurer = rememberTextMeasurer()
     val buzzer = rememberBuzzer()
@@ -99,21 +107,13 @@ fun BeastRaceScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedButton(onClick = onBack) {
-                Text("Back")
-            }
-            Text("Course $courseNumber · ${tenthsText(tenths)}", modifier = Modifier.weight(1f))
-            if (finishers.isNotEmpty() && !over) {
-                TextButton(onClick = { currentOnRaceOver(race.outcomes(courseNumber)) }) {
-                    Text("See results")
-                }
-            }
-        }
+        BeastRaceTopBar(
+            courseNumber = courseNumber,
+            tenths = tenths,
+            canSeeResults = finishers.isNotEmpty() && !over,
+            onBack = onBack,
+            onSeeResults = { currentOnRaceOver(race.outcomes(courseNumber)) },
+        )
         Box(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {
             PhysicsView(
                 stepSeconds = race.stepSeconds,
@@ -128,6 +128,8 @@ fun BeastRaceScreen(
                         }
                     }
                     tenths = (race.races.maxOf { it.seconds } * TENTHS_PER_SECOND).toInt()
+                    val now = standingsOf(race, courseNumber)
+                    if (now != standings) standings = now
                     if (!over && race.isOver) {
                         over = true
                         buzzer.buzz(Buzz.Cheer)
@@ -137,7 +139,75 @@ fun BeastRaceScreen(
             ) {
                 drawBeastRace(race, racers, eyes, textMeasurer)
             }
-            FinishCards(finishers, racers, race, Modifier.align(Alignment.TopEnd).padding(top = 48.dp, end = 12.dp))
+            Column(
+                modifier = Modifier.align(Alignment.TopStart).padding(top = 44.dp, start = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CourseHeader(courseNumber)
+                Standings(standings, racers)
+            }
+            FinishCards(finishers, racers, race, Modifier.align(Alignment.TopEnd).padding(top = 150.dp, end = 12.dp))
+        }
+    }
+}
+
+/** Back, the course and time, and See results once someone has finished. */
+@Composable
+private fun BeastRaceTopBar(
+    courseNumber: Int,
+    tenths: Int,
+    canSeeResults: Boolean,
+    onBack: () -> Unit,
+    onSeeResults: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
+            Text("Back")
+        }
+        Text("Course $courseNumber · ${tenthsText(tenths)}", modifier = Modifier.weight(1f))
+        if (canSeeResults) {
+            RoleButton(onClick = onSeeResults, role = ButtonRole.Success) {
+                Text("See results")
+            }
+        }
+    }
+}
+
+/** Each racer's number and place right now, leader first: finishers by time, then the rest by how far they've got. */
+private fun standingsOf(
+    race: BeastRace,
+    courseNumber: Int,
+): List<Pair<Int, Int>> {
+    val outcomes = race.outcomes(courseNumber)
+    val places = places(outcomes)
+    return finishingOrder(outcomes).map { it to places[it] }
+}
+
+/** A key to the racers in the order they're in now, each in its ink: 1st · Rocket, 2nd · Brave Bean. */
+@Composable
+private fun Standings(
+    standings: List<Pair<Int, Int>>,
+    racers: List<Racer>,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.background(PAPER_COLOR.copy(alpha = 0.85f), RoundedCornerShape(8.dp)).padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        for ((index, place) in standings) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.size(10.dp).background(RACER_INKS[index].color, CircleShape))
+                Text(
+                    "${ordinal(place)} · ${racers[index].name}",
+                    color = RACER_INKS[index].color,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }

@@ -47,10 +47,14 @@ import io.github.sillymarvellouschad.sketchbeasts.play.secondsText
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastNames
 import io.github.sillymarvellouschad.sketchbeasts.save.SavedBeast
 import io.github.sillymarvellouschad.sketchbeasts.share.LoadDialog
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.CORAL
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.RACER_INKS
 import io.github.sillymarvellouschad.sketchbeasts.ui.RacerInk
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleTextButton
 
 /** The narrowest a beast's card gets. As many fit side by side as the screen allows. */
 private val CARD_WIDTH = 150.dp
@@ -206,12 +210,12 @@ private fun RenameDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onRename(name.text) }) {
+            RoleTextButton(onClick = { onRename(name.text) }, role = ButtonRole.Forward) {
                 Text("Save")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            RoleTextButton(onClick = onDismiss, role = ButtonRole.Quiet) {
                 Text("Cancel")
             }
         },
@@ -228,11 +232,11 @@ private fun TopBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedButton(onClick = onBack) {
+        RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
             Text("Back")
         }
         Text("My beasts", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = onLoadCode) {
+        RoleButton(onClick = onLoadCode, role = ButtonRole.Info) {
             Text("Load code")
         }
     }
@@ -301,10 +305,10 @@ private fun RaceBar(
     ) {
         if (picking) {
             Text(if (pickedCount == 0) "Pick 2 to 4 beasts" else "$pickedCount picked", modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = onCancel) {
+            RoleButton(onClick = onCancel, role = ButtonRole.Quiet) {
                 Text("Cancel")
             }
-            Button(onClick = onRace, enabled = pickedCount >= FEWEST_RACERS) {
+            RoleButton(onClick = onRace, role = ButtonRole.Forward, enabled = pickedCount >= FEWEST_RACERS) {
                 Text("Race!")
             }
         } else {
@@ -317,7 +321,7 @@ private fun RaceBar(
                 }
             Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             if (ready) {
-                Button(onClick = onStart) {
+                RoleButton(onClick = onStart, role = ButtonRole.Forward) {
                     Text("Race beasts")
                 }
             }
@@ -356,6 +360,7 @@ private fun BeastCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Text(rememberTitle(beast), style = MaterialTheme.typography.bodySmall, color = CORAL, fontWeight = FontWeight.Bold)
             when {
                 pickedAs != null -> {
                     Text("Racing in ${pickedAs.name}", color = pickedAs.color, style = MaterialTheme.typography.bodyMedium)
@@ -378,10 +383,10 @@ private fun BeastCard(
         }
         if (!picking) {
             Row(modifier = Modifier.align(Alignment.End)) {
-                TextButton(onClick = onRename) {
+                RoleTextButton(onClick = onRename, role = ButtonRole.Playful) {
                     Text("Rename")
                 }
-                TextButton(onClick = onForget) {
+                RoleTextButton(onClick = onForget, role = ButtonRole.Danger) {
                     Text("Forget")
                 }
             }
@@ -400,12 +405,12 @@ private fun ForgetDialog(
         title = { Text("Forget this beast?") },
         text = { Text("It will be gone from My beasts for good.") },
         confirmButton = {
-            TextButton(onClick = onForget) {
+            RoleTextButton(onClick = onForget, role = ButtonRole.Danger) {
                 Text("Forget")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            RoleTextButton(onClick = onDismiss, role = ButtonRole.Quiet) {
                 Text("Keep it")
             }
         },

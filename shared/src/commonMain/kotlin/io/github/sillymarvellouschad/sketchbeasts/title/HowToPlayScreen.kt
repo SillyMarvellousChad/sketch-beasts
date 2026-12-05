@@ -28,14 +28,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.gallery.BeastPicture
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 
 /** The widest the guide gets, so it stays easy to read across a desktop window. */
 private val GUIDE_WIDTH = 600.dp
-
-/** A beast to show in the guide's pictures: a dog drawn with a box body, a round head, four legs and a tail. */
-private const val EXAMPLE_BEAST = "AQUnKsQqxGsnaycqDf8d-yvvNt46zjbCK74dwg7OBN4A7wT7Dv8dAjtrNK0CXGtZrQKWa5qtArdrvq0CJzAACQ"
 
 /** One step of the guide. */
 private class GuideStep(
@@ -107,7 +106,7 @@ fun HowToPlayScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = onBack) {
+            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
                 Text("Back")
             }
             Text("How to play", style = MaterialTheme.typography.titleMedium)
@@ -120,7 +119,7 @@ fun HowToPlayScreen(
             ) {
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        BeastPicture(EXAMPLE_BEAST, Modifier.size(72.dp))
+                        BeastPicture(STARTER_BEAST_CODE, Modifier.size(72.dp))
                         Text(
                             "Draw a creature, watch it teach itself to walk, then race it. Here's how.",
                             style = MaterialTheme.typography.bodyLarge,
@@ -139,7 +138,7 @@ fun HowToPlayScreen(
                 }
                 items(TIPS) { tip -> Text("• $tip", color = INK_COLOR) }
                 item {
-                    Button(onClick = onDraw, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    RoleButton(onClick = onDraw, role = ButtonRole.Forward, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         Text("Draw my first beast")
                     }
                 }

@@ -25,8 +25,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 
 /** How see-through the hint on empty paper is, so it looks like a pencil note rather than ink. */
 private const val HINT_ALPHA = 0.45f
@@ -55,23 +57,25 @@ fun DrawScreen(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(
+            RoleButton(
                 onClick = { strokes.removeLastOrNull() },
+                role = ButtonRole.Quiet,
                 enabled = strokes.isNotEmpty(),
             ) {
                 Text("Undo")
             }
-            OutlinedButton(
+            RoleButton(
                 onClick = { strokes.clear() },
+                role = ButtonRole.Danger,
                 enabled = strokes.isNotEmpty(),
             ) {
                 Text("Clear")
             }
             Spacer(Modifier.weight(1f))
-            OutlinedButton(onClick = onBeasts) {
+            RoleButton(onClick = onBeasts, role = ButtonRole.Quiet) {
                 Text("Beasts")
             }
-            Button(onClick = onGo, enabled = canGo) {
+            RoleButton(onClick = onGo, role = ButtonRole.Forward, enabled = canGo) {
                 Text("Go")
             }
         }
@@ -90,7 +94,7 @@ fun DrawScreen(
             // The hint takes no touches, so drawing over it works.
             if (strokes.isEmpty()) {
                 Text(
-                    "Draw a body, some legs and a tail,\nthen press Go",
+                    "Draw a body, legs and a tail,\nor use the shape tools above.\nThen press Go.",
                     color = INK_COLOR.copy(alpha = HINT_ALPHA),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge,

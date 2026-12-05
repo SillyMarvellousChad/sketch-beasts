@@ -28,14 +28,20 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import io.github.sillymarvellouschad.sketchbeasts.gallery.BeastPassport
 import io.github.sillymarvellouschad.sketchbeasts.gallery.BeastPicture
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.Star
 import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
+import io.github.sillymarvellouschad.sketchbeasts.save.SavedBeast
 import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
 import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.FOREST_GREEN
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.InkHeader
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -60,6 +66,7 @@ private const val STAR_INNER_RADIUS = 0.45f
  * @param creatureCode the beast's code, for its picture and for sharing.
  * @param beastName what the beast is called, for sharing.
  * @param onLearn called when the player wants the beast to learn some more.
+ * @param beast the beast's records, for its passport, if it's kept.
  */
 @Composable
 fun ResultsScreen(
@@ -71,6 +78,7 @@ fun ResultsScreen(
     onNextCourse: () -> Unit,
     onLearn: () -> Unit,
     modifier: Modifier = Modifier,
+    beast: SavedBeast? = null,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -78,7 +86,7 @@ fun ResultsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = onLearn) {
+            RoleButton(onClick = onLearn, role = ButtonRole.Quiet) {
                 Text("Learn more")
             }
             Text("Course ${outcome.course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -97,7 +105,7 @@ fun ResultsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             ) {
                 BeastPicture(creatureCode, Modifier.size(160.dp))
-                Text(headlineOf(outcome), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
+                InkHeader(headlineOf(outcome), color = if (outcome.finishSeconds != null) FOREST_GREEN else INK_COLOR)
                 Text(courseNumbered(outcome.course).name, style = MaterialTheme.typography.titleSmall, color = INK_COLOR)
                 RecordLine(outcome, previousBest)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -105,16 +113,18 @@ fun ResultsScreen(
                         StarLine(star, earned = star in outcome.stars)
                     }
                 }
+                if (outcome.finishSeconds != null) CheerDoodle()
+                if (beast != null) BeastPassport(beast)
             }
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         ) {
-            OutlinedButton(onClick = onRaceAgain) {
+            RoleButton(onClick = onRaceAgain, role = ButtonRole.Quiet) {
                 Text("Race again")
             }
-            Button(onClick = onNextCourse) {
+            RoleButton(onClick = onNextCourse, role = ButtonRole.Forward) {
                 Text("Next course")
             }
         }

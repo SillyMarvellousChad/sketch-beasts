@@ -1,5 +1,6 @@
 package io.github.sillymarvellouschad.sketchbeasts.title
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,9 +12,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,10 +36,16 @@ import io.github.sillymarvellouschad.sketchbeasts.play.PhysicsView
 import io.github.sillymarvellouschad.sketchbeasts.play.UNITS_PER_METRE
 import io.github.sillymarvellouschad.sketchbeasts.play.drawCreature
 import io.github.sillymarvellouschad.sketchbeasts.play.drawEyes
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.CORAL
+import io.github.sillymarvellouschad.sketchbeasts.ui.INFO_BLUE
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
+import kotlinx.coroutines.delay
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.time.Duration.Companion.seconds
 
 /** After this many steps (30 seconds) the bug starts again from a standstill. */
 private const val DEMO_STEPS = 3600
@@ -56,6 +68,7 @@ private val BUTTON_WIDTH = 320.dp
 @Composable
 fun TitleScreen(
     onDraw: () -> Unit,
+    onStarter: () -> Unit,
     onBeasts: () -> Unit,
     onLeaderboard: () -> Unit,
     onHowToPlay: () -> Unit,
@@ -75,7 +88,7 @@ fun TitleScreen(
             style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Bold,
             color = INK_COLOR,
-            modifier = Modifier.padding(top = 32.dp),
+            modifier = Modifier.padding(top = 16.dp),
         )
         Text(
             "Draw a creature. Watch it teach itself to walk. Then race it!",
@@ -91,25 +104,76 @@ fun TitleScreen(
             drawDemo(demo)
         }
         Text("This bug taught itself to walk. Yours will too.", style = MaterialTheme.typography.bodySmall, color = INK_COLOR)
+        ChallengeCard(buttonSize)
         if (newPlayer) {
-            Text(
-                "New here? Start with How to play.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Text("New here? Start with How to play.", style = MaterialTheme.typography.bodyMedium, color = INFO_BLUE)
         }
-        Button(onClick = onDraw, modifier = buttonSize) {
-            Text("Draw a beast")
+        TitleButtons(onDraw, onStarter, onBeasts, onLeaderboard, onHowToPlay, buttonSize)
+    }
+}
+
+/** The way into the game: draw a beast (the main path), try a ready-made one, and the rest. */
+@Composable
+private fun TitleButtons(
+    onDraw: () -> Unit,
+    onStarter: () -> Unit,
+    onBeasts: () -> Unit,
+    onLeaderboard: () -> Unit,
+    onHowToPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RoleButton(onClick = onDraw, role = ButtonRole.Forward, modifier = Modifier.weight(1f)) {
+                Text("Draw a beast")
+            }
+            RoleButton(onClick = onStarter, role = ButtonRole.Playful, modifier = Modifier.weight(1f)) {
+                Text("Starter beast")
+            }
         }
-        OutlinedButton(onClick = onBeasts, modifier = buttonSize) {
-            Text("My beasts")
-        }
-        Row(modifier = buttonSize, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onLeaderboard, modifier = Modifier.weight(1f)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RoleButton(onClick = onBeasts, role = ButtonRole.Quiet, modifier = Modifier.weight(1f)) {
+                Text("My beasts")
+            }
+            RoleButton(onClick = onLeaderboard, role = ButtonRole.Quiet, modifier = Modifier.weight(1f)) {
                 Text("Leaderboard")
             }
-            OutlinedButton(onClick = onHowToPlay, modifier = Modifier.weight(1f)) {
-                Text("How to play")
+        }
+        RoleButton(onClick = onHowToPlay, role = ButtonRole.Info, modifier = Modifier.fillMaxWidth()) {
+            Text("How to play")
+        }
+    }
+}
+
+/** Ideas for things to try, one at a time, changing every few seconds. */
+private val CHALLENGES =
+    listOf(
+        "Can a triangle finish Log Hop?",
+        "Race a beast before and after it finishes learning.",
+        "Make a beast that wins without a single hop.",
+        "Can any beast climb Wall Climb without hopping?",
+        "Draw a beast using only straight lines.",
+        "Get three stars on Ski Jump.",
+    )
+
+/** How long each challenge shows before the next. */
+private val CHALLENGE_TIME = 6.seconds
+
+/** A card with a challenge to try, to get players experimenting. */
+@Composable
+private fun ChallengeCard(modifier: Modifier = Modifier) {
+    var index by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(CHALLENGE_TIME)
+            index = (index + 1) % CHALLENGES.size
+        }
+    }
+    OutlinedCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text("CHALLENGE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = CORAL)
+            Crossfade(targetState = index) { shown ->
+                Text(CHALLENGES[shown], style = MaterialTheme.typography.bodyMedium, color = INK_COLOR)
             }
         }
     }

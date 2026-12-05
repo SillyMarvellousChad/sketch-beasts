@@ -3,12 +3,14 @@ package io.github.sillymarvellouschad.sketchbeasts.play
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +39,11 @@ import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceState
 import io.github.sillymarvellouschad.sketchbeasts.race.courseNumbered
 import io.github.sillymarvellouschad.sketchbeasts.race.outcome
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.InkHeader
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -79,6 +85,7 @@ fun RaceScreen(
     onRaceOver: (RaceOutcome) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    showTips: Boolean = false,
 ) {
     val race = remember(strokes, gait, courseNumber) { Race(strokes, gait, courseNumbered(courseNumber)) }
     var status by remember(race) { mutableStateOf(statusOf(race)) }
@@ -101,32 +108,58 @@ fun RaceScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedButton(onClick = onBack) {
+            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
                 Text("Back")
             }
             Text("${tenthsText(status.tenths)} · ${status.percent}%", modifier = Modifier.weight(1f))
-            Button(onClick = hop, enabled = status.canHop) {
+            RoleButton(onClick = hop, role = ButtonRole.Playful, enabled = status.canHop) {
                 Text("Hop (${status.hopsLeft})")
             }
         }
-        PhysicsView(
-            stepSeconds = race.stepSeconds,
-            onStep = {
-                val wasRacing = race.state == RaceState.Racing
-                race.step()
-                eyes.step(race.stepSeconds)
-                status = statusOf(race)
-                if (wasRacing && race.state == RaceState.Finished) buzzer.buzz(Buzz.Cheer)
-            },
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .background(PAPER_COLOR)
-                    .pointerInput(race) { detectTapGestures { hop() } }
-                    .semantics { contentDescription = "Your beast racing over the hills. Tap to hop." },
-        ) {
-            drawRace(race, eyes, textMeasurer)
+        Box(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {
+            PhysicsView(
+                stepSeconds = race.stepSeconds,
+                onStep = {
+                    val wasRacing = race.state == RaceState.Racing
+                    race.step()
+                    eyes.step(race.stepSeconds)
+                    status = statusOf(race)
+                    if (wasRacing && race.state == RaceState.Finished) buzzer.buzz(Buzz.Cheer)
+                },
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .pointerInput(race) { detectTapGestures { hop() } }
+                        .semantics { contentDescription = "Your beast racing over the hills. Tap to hop." },
+            ) {
+                drawRace(race, eyes, textMeasurer)
+            }
+            val showHopTip = showTips && status.state == RaceState.Racing && status.hopsLeft == Race.HOPS_PER_RACE
+            CourseHeader(courseNumber, hopTip = if (showHopTip) status.hopsLeft else null, modifier = Modifier.padding(16.dp))
+        }
+    }
+}
+
+/**
+ * The course's number and name as a header, like COURSE 2: LOG HOP. For new players it
+ * also says when to hop, until they first do.
+ *
+ * @param hopTip how many hops are left, to show the tip, or null for no tip.
+ */
+@Composable
+internal fun CourseHeader(
+    courseNumber: Int,
+    modifier: Modifier = Modifier,
+    hopTip: Int? = null,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        InkHeader("Course $courseNumber: ${courseNumbered(courseNumber).name}")
+        if (hopTip != null) {
+            Text(
+                "Tap Hop when your beast gets stuck · $hopTip hops left",
+                style = MaterialTheme.typography.bodyMedium,
+                color = INK_COLOR.copy(alpha = 0.7f),
+            )
         }
     }
 }

@@ -2,11 +2,13 @@ package io.github.sillymarvellouschad.sketchbeasts.play
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -40,8 +42,13 @@ import io.github.sillymarvellouschad.sketchbeasts.learning.Attempt
 import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
 import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
 import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.FOREST_GREEN
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.InkHeader
+import io.github.sillymarvellouschad.sketchbeasts.ui.NewBestStamp
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleButton
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -66,6 +73,15 @@ private const val SHORTEST_REPLAY_STEPS = 480
 /** After a replay finishes, it holds still this many steps (1 second) before starting again. */
 private const val HOLD_STEPS = 120
 
+/** How long the new-best stamp stays on screen. */
+private val STAMP_TIME = 1600.milliseconds
+
+/** What the tip for new players says while their beast learns. */
+private const val LEARNING_TIP = "Each attempt tries a new rhythm. The best walk so far is replayed here."
+
+/** Tips are written in softer ink than the rest. */
+private val TIP_COLOR = INK_COLOR.copy(alpha = 0.7f)
+
 /** Space below the ground for the distance labels. */
 private val GROUND_MARGIN = 40.dp
 
@@ -83,6 +99,7 @@ private val RESTING = Gait(cyclesPerSecond = 1.0, rhythms = List(Gait.MUSCLE_GRO
  * @param beastName what the beast is called, for sharing.
  * @param onNewBest called with the attempt each time the beast walks further than before.
  * @param onRace called with the best gait so far when the player presses Race.
+ * @param showTips whether to explain what's happening, for players new to the game.
  */
 @Composable
 fun LearnScreen(
@@ -93,13 +110,25 @@ fun LearnScreen(
     onRace: (Gait) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    showTips: Boolean = false,
 ) {
     var attemptCount by remember(trainer) { mutableIntStateOf(trainer.attemptCount) }
     var best by remember(trainer) { mutableStateOf(trainer.best) }
     val replay = remember(trainer) { Replay(trainer) }
-    val textMeasurer = rememberTextMeasurer()
     val buzzer = rememberBuzzer()
     val currentOnNewBest by rememberUpdatedState(onNewBest)
+    // The new-best stamp: what it says, and a count that goes up each time it should show.
+    var stampText by remember(trainer) { mutableStateOf("") }
+    var stamps by remember(trainer) { mutableIntStateOf(0) }
+    var stampShown by remember(trainer) { mutableStateOf(false) }
+
+    LaunchedEffect(stamps) {
+        if (stamps > 0) {
+            stampShown = true
+            delay(STAMP_TIME)
+            stampShown = false
+        }
+    }
 
     LaunchedEffect(trainer) {
         while (trainer.attemptCount < MAX_ATTEMPTS) {
@@ -110,7 +139,14 @@ fun LearnScreen(
                 finished = trainer.work(maxSteps = STEPS_PER_SLICE)
             }
             if (finished.isNotEmpty()) {
-                trainer.best?.takeIf { it != best }?.let { currentOnNewBest(it) }
+                trainer.best?.takeIf { it != best }?.let { newBest ->
+                    currentOnNewBest(newBest)
+                    val before = best
+                    if (before != null && newBest.distance > before.distance) {
+                        stampText = metres(newBest.distance)
+                        stamps++
+                    }
+                }
                 when {
                     trainer.attemptCount >= MAX_ATTEMPTS -> buzzer.buzz(Buzz.Cheer)
                     trainer.best != best -> buzzer.buzz(Buzz.Tap)
@@ -124,32 +160,78 @@ fun LearnScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedButton(onClick = onBack) {
-                Text("Back")
-            }
-            Text(statusText(attemptCount, best), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            ShareButton(message = { shareMessage(boastAbout(best, beastName), creatureCode) })
-            Button(onClick = { best?.let { onRace(it.gait) } }, enabled = best != null) {
-                Text("Race")
-            }
+        LearnTopBar(attemptCount, best, onBack = onBack, onRace = onRace, shareMessage = {
+            shareMessage(boastAbout(best, beastName), creatureCode)
+        })
+        LearningPaper(
+            replay = replay,
+            best = best,
+            learned = attemptCount >= MAX_ATTEMPTS,
+            showTips = showTips,
+            stampShown = stampShown,
+            stampText = stampText,
+            modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR),
+        )
+    }
+}
+
+/** Back, how learning is going, Share, and Race once there's a walk to race with. */
+@Composable
+private fun LearnTopBar(
+    attemptCount: Int,
+    best: Attempt?,
+    onBack: () -> Unit,
+    onRace: (Gait) -> Unit,
+    shareMessage: () -> String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
+            Text("Back")
         }
+        Text(statusText(attemptCount, best), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        ShareButton(message = shareMessage)
+        RoleButton(onClick = { best?.let { onRace(it.gait) } }, role = ButtonRole.Success, enabled = best != null) {
+            Text("Race")
+        }
+    }
+}
+
+/** The paper the replay plays on, with its header, a tip for new players, and the new-best stamp. */
+@Composable
+private fun LearningPaper(
+    replay: Replay,
+    best: Attempt?,
+    learned: Boolean,
+    showTips: Boolean,
+    stampShown: Boolean,
+    stampText: String,
+    modifier: Modifier = Modifier,
+) {
+    val textMeasurer = rememberTextMeasurer()
+    Box(modifier = modifier) {
         PhysicsView(
             stepSeconds = replay.walker.world.config.stepSeconds,
             onStep = { replay.step() },
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .background(PAPER_COLOR)
-                    .semantics { contentDescription = "Your beast trying its best walk so far" },
+            modifier = Modifier.fillMaxSize().semantics { contentDescription = "Your beast trying its best walk so far" },
         ) {
             drawReplay(replay, best, textMeasurer)
         }
+        Column(modifier = Modifier.align(Alignment.TopStart).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            InkHeader(if (learned) "Learned!" else "Learning…", color = if (learned) FOREST_GREEN else INK_COLOR)
+            if (showTips) {
+                Text(
+                    LEARNING_TIP,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TIP_COLOR,
+                    modifier = Modifier.widthIn(max = 300.dp),
+                )
+            }
+        }
+        NewBestStamp(stampShown, stampText, Modifier.align(Alignment.TopEnd).padding(top = 120.dp, end = 24.dp))
     }
 }
 
@@ -229,6 +311,7 @@ private fun DrawScope.drawReplay(
             drawLabel(textMeasurer, "$metre m", centreX = x, top = 12.dp.toPx())
         }
 
+        drawMeadow(leftEdge, rightEdge)
         if (best != null) drawFlag(Offset((replay.startX + best.distance).toFloat() * density, 0f), "best", textMeasurer)
         drawCreature(creature)
         drawEyes(replay.eyes)

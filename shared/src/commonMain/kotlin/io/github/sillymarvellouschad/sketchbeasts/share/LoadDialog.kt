@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.github.sillymarvellouschad.sketchbeasts.ui.ButtonRole
+import io.github.sillymarvellouschad.sketchbeasts.ui.RoleTextButton
 
 /**
  * Asks for a friend's beast code or link, and calls [onLoad] with the code in it.
@@ -40,7 +42,7 @@ fun LoadDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = {
+            RoleTextButton(role = ButtonRole.Forward, onClick = {
                 val code = CreatureCode.findIn(text)
                 if (code == null) notACode = true else onLoad(code)
             }) {
@@ -48,7 +50,7 @@ fun LoadDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            RoleTextButton(onClick = onDismiss, role = ButtonRole.Quiet) {
                 Text("Cancel")
             }
         },

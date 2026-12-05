@@ -29,7 +29,8 @@ shared between them.
    the paper or press **Hop** to help it. You get five hops and 60 seconds. The results
    show its time and up to three stars: for finishing, for finishing in under 30 seconds,
    and for finishing without a single hop.
-4. **Press Back** to let it learn some more, or to change the drawing.
+4. **Press Back** to let it learn some more, or to change the drawing. The phone's back
+   gesture works too, and so does Esc on Desktop.
 5. **Find it again.** Every beast you make is kept, with its best walk and race times.
    Press **Beasts** on the drawing screen to see them all, and tap one to bring it back.
 6. **Share it.** Press **Share** to send your beast to a friend as a link. The link opens

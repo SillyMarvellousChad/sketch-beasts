@@ -14,6 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.sillymarvellouschad.sketchbeasts.creature.Gait
 import io.github.sillymarvellouschad.sketchbeasts.draw.DrawScreen
 import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
@@ -28,9 +32,6 @@ import io.github.sillymarvellouschad.sketchbeasts.save.Storage
 import io.github.sillymarvellouschad.sketchbeasts.save.rememberStorage
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
 import io.github.sillymarvellouschad.sketchbeasts.title.TitleScreen
-
-/** The screens of the game. */
-private enum class Screen { Title, Draw, Gallery, Learn, Race, Results }
 
 /** Every drawing learns from the same seed, so the same drawing learns the same way anywhere. */
 private const val LEARNING_SEED = 2026L
@@ -66,7 +67,24 @@ fun App(
                     .background(MaterialTheme.colorScheme.surface)
                     .safeContentPadding(),
         )
+        SystemBack(enabled = game.canGoBack, onBack = game::back)
     }
+}
+
+/**
+ * Lets the platform's own way of going back step back a screen: the back gesture or
+ * button on Android, the swipe from the edge on iOS, and Esc on Desktop.
+ */
+@Composable
+private fun SystemBack(
+    enabled: Boolean,
+    onBack: () -> Unit,
+) {
+    // Every platform provides somewhere to send back events, but if one ever doesn't,
+    // the game should just go without rather than crash.
+    if (LocalNavigationEventDispatcherOwner.current == null) return
+    val state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+    NavigationBackHandler(state = state, isBackEnabled = enabled, onBackCompleted = onBack)
 }
 
 /** Shows whichever screen the game is on. */
@@ -86,7 +104,7 @@ private fun CurrentScreen(
                 creatureCode = game.creatureCode,
                 onNewBest = game::recordDistance,
                 onRace = game::race,
-                onBack = { game.screen = Screen.Draw },
+                onBack = game::back,
                 modifier = modifier,
             )
         }
@@ -97,7 +115,7 @@ private fun CurrentScreen(
                 gait = raceGait,
                 courseNumber = game.courseNumber,
                 onRaceOver = game::raceOver,
-                onBack = { game.screen = Screen.Learn },
+                onBack = game::back,
                 modifier = modifier,
             )
         }
@@ -142,7 +160,7 @@ private fun MenuScreen(
                 onPick = { code -> game.load(code, density) },
                 onForget = game::forget,
                 onLoad = { code -> game.load(code, density) },
-                onBack = game::closeGallery,
+                onBack = game::back,
                 modifier = modifier,
             )
         }
@@ -246,8 +264,12 @@ private class Game(
         screen = Screen.Gallery
     }
 
-    fun closeGallery() {
-        screen = beforeGallery
+    /** Whether there's a screen to go back to from this one. */
+    val canGoBack: Boolean get() = screen.back(beforeGallery) != null
+
+    /** Steps back a screen, if there is one to go back to. */
+    fun back() {
+        screen.back(beforeGallery)?.let { screen = it }
     }
 
     fun forget(code: String) = changeBook { it.without(code) }

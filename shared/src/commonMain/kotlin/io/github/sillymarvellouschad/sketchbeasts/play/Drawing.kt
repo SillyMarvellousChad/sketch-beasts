@@ -58,7 +58,10 @@ internal fun DrawScope.drawEyes(eyes: GooglyEyes) {
 }
 
 /** Draws the creature's strokes as smooth ink lines through its particles. */
-internal fun DrawScope.drawCreature(creature: Creature) {
+internal fun DrawScope.drawCreature(
+    creature: Creature,
+    color: Color = INK_COLOR,
+) {
     val ink = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
     for (chain in creature.inkChains) {
         val path =
@@ -70,7 +73,7 @@ internal fun DrawScope.drawCreature(creature: Creature) {
                     lineTo(point.x, point.y)
                 }
             }
-        drawPath(path, INK_COLOR, style = ink)
+        drawPath(path, color, style = ink)
     }
 }
 

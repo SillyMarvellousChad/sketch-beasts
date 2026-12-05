@@ -1,5 +1,6 @@
 package io.github.sillymarvellouschad.sketchbeasts.gallery
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -26,25 +29,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.play.metres
 import io.github.sillymarvellouschad.sketchbeasts.play.secondsText
 import io.github.sillymarvellouschad.sketchbeasts.save.SavedBeast
 import io.github.sillymarvellouschad.sketchbeasts.share.LoadDialog
+import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import io.github.sillymarvellouschad.sketchbeasts.ui.RACER_INKS
+import io.github.sillymarvellouschad.sketchbeasts.ui.RacerInk
 
 /** The narrowest a beast's card gets. As many fit side by side as the screen allows. */
 private val CARD_WIDTH = 150.dp
 
+/** A beast race needs at least this many beasts. */
+private const val FEWEST_RACERS = 2
+
+/** How see-through a beast is while picking racers, if it can't race yet. */
+private const val CANT_RACE_ALPHA = 0.4f
+
 /**
  * Every beast the player has kept, newest first, with its records. Tapping one brings it
- * back to learn and race again.
+ * back to learn and race again. Once two beasts have learned to walk, they can race each
+ * other: press Race beasts, tap two to four of them, then Race!
  *
  * @param beasts the beasts to show.
  * @param onPick called with a beast's code when the player taps it.
  * @param onForget called with a beast's code once the player has said to forget it.
  * @param onLoad called with a friend's creature code when the player loads one.
+ * @param onRace called with the codes of the beasts picked to race, in the order they were picked.
  */
 @Composable
 fun GalleryScreen(
@@ -52,43 +70,43 @@ fun GalleryScreen(
     onPick: (String) -> Unit,
     onForget: (String) -> Unit,
     onLoad: (String) -> Unit,
+    onRace: (List<String>) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var loading by remember { mutableStateOf(false) }
     var forgetting by remember { mutableStateOf<String?>(null) }
+    var picking by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf(emptyList<String>()) }
 
     Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedButton(onClick = onBack) {
-                Text("Back")
-            }
-            Text("My beasts", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = { loading = true }) {
-                Text("Load code")
-            }
-        }
+        TopBar(onBack = onBack, onLoadCode = { loading = true })
         val paper = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)
         if (beasts.isEmpty()) {
             Box(paper.padding(24.dp), contentAlignment = Alignment.Center) {
                 Text("Every beast you make is kept here.\nDraw one and press Go!", textAlign = TextAlign.Center)
             }
         } else {
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(CARD_WIDTH),
+            BeastGrid(
+                beasts = beasts,
+                picking = picking,
+                picked = picked,
+                onClick = { beast -> if (picking) picked = picked.toggling(beast) else onPick(beast.code) },
+                onForget = { beast -> forgetting = beast.code },
                 modifier = paper,
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(beasts, key = { it.code }) { beast ->
-                    BeastCard(beast, onPick = { onPick(beast.code) }, onForget = { forgetting = beast.code })
-                }
-            }
+            )
+        }
+        if (beasts.count { it.canRace } >= FEWEST_RACERS) {
+            RaceBar(
+                picking = picking,
+                pickedCount = picked.size,
+                onStart = { picking = true },
+                onCancel = {
+                    picking = false
+                    picked = emptyList()
+                },
+                onRace = { onRace(picked) },
+            )
         }
     }
     if (loading) {
@@ -111,25 +129,141 @@ fun GalleryScreen(
     }
 }
 
-/** One beast: its picture, its best walk, and its best time on each course it has finished. */
+@Composable
+private fun TopBar(
+    onBack: () -> Unit,
+    onLoadCode: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(onClick = onBack) {
+            Text("Back")
+        }
+        Text("My beasts", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        OutlinedButton(onClick = onLoadCode) {
+            Text("Load code")
+        }
+    }
+}
+
+/** The beasts' cards, as many side by side as fit. */
+@Composable
+private fun BeastGrid(
+    beasts: List<SavedBeast>,
+    picking: Boolean,
+    picked: List<String>,
+    onClick: (SavedBeast) -> Unit,
+    onForget: (SavedBeast) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(CARD_WIDTH),
+        modifier = modifier,
+        contentPadding = PaddingValues(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(beasts, key = { it.code }) { beast ->
+            BeastCard(
+                beast = beast,
+                picking = picking,
+                pickedAs = picked.indexOf(beast.code).takeIf { it >= 0 }?.let { RACER_INKS[it] },
+                onClick = { onClick(beast) },
+                onForget = { onForget(beast) },
+            )
+        }
+    }
+}
+
+/** Picks [beast] if it isn't picked, or unpicks it if it is. Only beasts that can race, and at most four. */
+private fun List<String>.toggling(beast: SavedBeast): List<String> =
+    when {
+        beast.code in this -> this - beast.code
+        beast.canRace && size < RACER_INKS.size -> this + beast.code
+        else -> this
+    }
+
+/** The bar under the beasts for starting a beast race, and for picking who races. */
+@Composable
+private fun RaceBar(
+    picking: Boolean,
+    pickedCount: Int,
+    onStart: () -> Unit,
+    onCancel: () -> Unit,
+    onRace: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (picking) {
+            Text(if (pickedCount == 0) "Pick 2 to 4 beasts" else "$pickedCount picked", modifier = Modifier.weight(1f))
+            OutlinedButton(onClick = onCancel) {
+                Text("Cancel")
+            }
+            Button(onClick = onRace, enabled = pickedCount >= FEWEST_RACERS) {
+                Text("Race!")
+            }
+        } else {
+            Text("Race your beasts against each other", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Button(onClick = onStart) {
+                Text("Race beasts")
+            }
+        }
+    }
+}
+
+/**
+ * One beast: its picture, its best walk, and its best time on each course it has finished.
+ * While picking racers, a picked beast turns its racer's ink.
+ *
+ * @param pickedAs the ink it will race in, if it's been picked.
+ */
 @Composable
 private fun BeastCard(
     beast: SavedBeast,
-    onPick: () -> Unit,
+    picking: Boolean,
+    pickedAs: RacerInk?,
+    onClick: () -> Unit,
     onForget: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedCard(onClick = onPick, modifier = modifier) {
-        BeastPicture(beast.code, Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp))
+    val cantRace = picking && !beast.canRace
+    OutlinedCard(
+        onClick = onClick,
+        modifier = modifier.alpha(if (cantRace) CANT_RACE_ALPHA else 1f).semantics { selected = pickedAs != null },
+        border = if (pickedAs != null) BorderStroke(3.dp, pickedAs.color) else CardDefaults.outlinedCardBorder(),
+    ) {
+        BeastPicture(beast.code, Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp), color = pickedAs?.color ?: INK_COLOR)
         Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-            val walked = beast.bestDistance?.let { "Walked ${metres(it)}" } ?: "Hasn't walked yet"
-            Text(walked, style = MaterialTheme.typography.bodyMedium)
+            when {
+                pickedAs != null -> {
+                    Text("The ${pickedAs.name} one", color = pickedAs.color, fontWeight = FontWeight.Bold)
+                }
+
+                cantRace -> {
+                    Text("Needs to learn first", style = MaterialTheme.typography.bodyMedium)
+                }
+
+                else -> {
+                    Text(
+                        beast.bestDistance?.let { "Walked ${metres(it)}" } ?: "Hasn't walked yet",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
             for ((course, seconds) in beast.bestTimes.entries.sortedBy { it.key }) {
                 Text("Course $course: ${secondsText(seconds)}", style = MaterialTheme.typography.bodySmall)
             }
         }
-        TextButton(onClick = onForget, modifier = Modifier.align(Alignment.End)) {
-            Text("Forget")
+        if (!picking) {
+            TextButton(onClick = onForget, modifier = Modifier.align(Alignment.End)) {
+                Text("Forget")
+            }
         }
     }
 }

@@ -35,4 +35,14 @@ class ScreenTest {
     fun theResultsGoBackToLearningRatherThanStartingTheRaceAgain() {
         assertEquals(Screen.Learn, Screen.Results.back(beforeGallery = Screen.Title))
     }
+
+    @Test
+    fun aBeastRaceGoesBackToTheBeasts() {
+        assertEquals(Screen.Gallery, Screen.BeastRace.back(beforeGallery = Screen.Title))
+    }
+
+    @Test
+    fun aBeastRacesFinishingOrderGoesBackToTheBeastsRatherThanRacingAgain() {
+        assertEquals(Screen.Gallery, Screen.BeastRaceResults.back(beforeGallery = Screen.Title))
+    }
 }

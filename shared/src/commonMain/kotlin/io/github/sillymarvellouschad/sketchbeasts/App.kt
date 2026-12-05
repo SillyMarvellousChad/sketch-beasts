@@ -22,11 +22,15 @@ import io.github.sillymarvellouschad.sketchbeasts.creature.Gait
 import io.github.sillymarvellouschad.sketchbeasts.draw.DrawScreen
 import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
 import io.github.sillymarvellouschad.sketchbeasts.gallery.GalleryScreen
+import io.github.sillymarvellouschad.sketchbeasts.learning.Attempt
 import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
+import io.github.sillymarvellouschad.sketchbeasts.play.BeastRaceResultsScreen
+import io.github.sillymarvellouschad.sketchbeasts.play.BeastRaceScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.LearnScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.RaceScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.ResultsScreen
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
+import io.github.sillymarvellouschad.sketchbeasts.race.Racer
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
 import io.github.sillymarvellouschad.sketchbeasts.save.Storage
 import io.github.sillymarvellouschad.sketchbeasts.save.rememberStorage
@@ -71,6 +75,33 @@ fun App(
     }
 }
 
+/** Shows a race between the player's beasts, or how it ended. */
+@Composable
+private fun BeastRaceScreens(
+    game: Game,
+    modifier: Modifier = Modifier,
+) {
+    val outcomes = game.beastRaceOutcomes
+    if (game.screen == Screen.BeastRaceResults && outcomes.size == game.racers.size) {
+        BeastRaceResultsScreen(
+            racers = game.racers,
+            outcomes = outcomes,
+            onRaceAgain = { game.screen = Screen.BeastRace },
+            onNextCourse = game::nextBeastRaceCourse,
+            onBack = game::back,
+            modifier = modifier,
+        )
+    } else {
+        BeastRaceScreen(
+            racers = game.racers,
+            courseNumber = game.beastRaceCourse,
+            onRaceOver = game::beastRaceOver,
+            onBack = game::back,
+            modifier = modifier,
+        )
+    }
+}
+
 /**
  * Lets the platform's own way of going back step back a screen: the back gesture or
  * button on Android, the swipe from the edge on iOS, and Esc on Desktop.
@@ -102,7 +133,7 @@ private fun CurrentScreen(
             LearnScreen(
                 trainer = trainer,
                 creatureCode = game.creatureCode,
-                onNewBest = game::recordDistance,
+                onNewBest = game::recordBest,
                 onRace = game::race,
                 onBack = game::back,
                 modifier = modifier,
@@ -160,9 +191,14 @@ private fun MenuScreen(
                 onPick = { code -> game.load(code, density) },
                 onForget = game::forget,
                 onLoad = { code -> game.load(code, density) },
+                onRace = game::startBeastRace,
                 onBack = game::back,
                 modifier = modifier,
             )
+        }
+
+        Screen.BeastRace, Screen.BeastRaceResults -> {
+            BeastRaceScreens(game, modifier)
         }
 
         else -> {
@@ -181,6 +217,7 @@ private fun MenuScreen(
  * that starts learning is kept in the [book], with its records, and the book is saved in
  * [storage] whenever it changes.
  */
+@Suppress("TooManyFunctions") // It's the one place that moves between screens, so every move lives here.
 private class Game(
     private val storage: Storage,
 ) {
@@ -244,7 +281,8 @@ private class Game(
         screen = Screen.Race
     }
 
-    fun recordDistance(distance: Double) = changeBook { it.withDistance(creatureCode, distance) }
+    /** Keeps the beast's furthest walk, and how it did it, so it can race other beasts later. */
+    fun recordBest(attempt: Attempt) = changeBook { it.withDistance(creatureCode, attempt.distance, attempt.gait) }
 
     /** Remembers how a race went, keeps a finishing time, and shows the results. */
     fun raceOver(result: RaceOutcome) {
@@ -273,6 +311,39 @@ private class Game(
     }
 
     fun forget(code: String) = changeBook { it.without(code) }
+
+    /** The beasts in the beast race, in the order they were picked, and how they did last time. */
+    var racers by mutableStateOf(emptyList<Racer>())
+        private set
+    var beastRaceOutcomes by mutableStateOf(emptyList<RaceOutcome>())
+        private set
+    var beastRaceCourse by mutableIntStateOf(1)
+        private set
+
+    /** Lines up the beasts with [codes] that have learned a walk, and starts them racing. */
+    fun startBeastRace(codes: List<String>) {
+        racers =
+            codes.mapNotNull { code ->
+                val gait = book[code]?.gait
+                val shape = CreatureCode.decode(code)
+                if (gait != null && shape != null) Racer(code, shape, gait) else null
+            }
+        if (racers.size >= 2) screen = Screen.BeastRace
+    }
+
+    /** Keeps each finisher's time, like any race on that course, and shows the finishing order. */
+    fun beastRaceOver(outcomes: List<RaceOutcome>) {
+        for ((racer, outcome) in racers.zip(outcomes)) {
+            outcome.finishSeconds?.let { seconds -> changeBook { it.withTime(racer.code, outcome.course, seconds) } }
+        }
+        beastRaceOutcomes = outcomes
+        screen = Screen.BeastRaceResults
+    }
+
+    fun nextBeastRaceCourse() {
+        beastRaceCourse++
+        screen = Screen.BeastRace
+    }
 
     private fun startLearning(code: String) {
         val shape = CreatureCode.decode(code) ?: return

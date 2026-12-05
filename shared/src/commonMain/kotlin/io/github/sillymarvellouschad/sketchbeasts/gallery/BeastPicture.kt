@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.contentDescription
@@ -15,6 +16,7 @@ import io.github.sillymarvellouschad.sketchbeasts.creature.buildCreature
 import io.github.sillymarvellouschad.sketchbeasts.play.drawCreature
 import io.github.sillymarvellouschad.sketchbeasts.play.drawEyes
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
+import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 
 /** Room around the beast in its picture, in world units, so thick lines and eyes fit. */
 private const val PICTURE_MARGIN = 12.0
@@ -40,19 +42,23 @@ private fun portraitOf(code: String): Portrait? =
         Portrait(creature, eyes)
     }
 
-/** A small picture of the beast with [code], googly eyes and all, made to fit its space. */
+/** A small picture of the beast with [code], googly eyes and all, drawn in [color] and made to fit its space. */
 @Composable
 internal fun BeastPicture(
     code: String,
     modifier: Modifier = Modifier,
+    color: Color = INK_COLOR,
 ) {
     val portrait = remember(code) { portraitOf(code) }
     Canvas(modifier.semantics { contentDescription = "Picture of the beast" }) {
-        if (portrait != null) drawPortrait(portrait)
+        if (portrait != null) drawPortrait(portrait, color)
     }
 }
 
-private fun DrawScope.drawPortrait(portrait: Portrait) {
+private fun DrawScope.drawPortrait(
+    portrait: Portrait,
+    color: Color,
+) {
     val ink = portrait.creature.inkChains.flatten()
     val left = ink.minOf { it.x } - PICTURE_MARGIN
     val right = ink.maxOf { it.x } + PICTURE_MARGIN
@@ -65,7 +71,7 @@ private fun DrawScope.drawPortrait(portrait: Portrait) {
         translate(left = size.width / 2 - middleX * shrink, top = size.height / 2 - middleY * shrink)
         scale(shrink, shrink, pivot = Offset.Zero)
     }) {
-        drawCreature(portrait.creature)
+        drawCreature(portrait.creature, color)
         drawEyes(portrait.eyes)
     }
 }

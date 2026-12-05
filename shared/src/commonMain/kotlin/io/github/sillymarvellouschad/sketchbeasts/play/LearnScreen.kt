@@ -80,14 +80,14 @@ private val RESTING = Gait(cyclesPerSecond = 1.0, rhythms = List(Gait.MUSCLE_GRO
  * better. A flag marks the best distance and the camera follows the creature.
  *
  * @param creatureCode the code of the beast, sent when the player shares it.
- * @param onNewBest called with the distance, in world units, each time the beast walks further than before.
+ * @param onNewBest called with the attempt each time the beast walks further than before.
  * @param onRace called with the best gait so far when the player presses Race.
  */
 @Composable
 fun LearnScreen(
     trainer: GaitTrainer,
     creatureCode: String,
-    onNewBest: (Double) -> Unit,
+    onNewBest: (Attempt) -> Unit,
     onRace: (Gait) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -108,7 +108,7 @@ fun LearnScreen(
                 finished = trainer.work(maxSteps = STEPS_PER_SLICE)
             }
             if (finished.isNotEmpty()) {
-                trainer.best?.takeIf { it != best }?.let { currentOnNewBest(it.distance) }
+                trainer.best?.takeIf { it != best }?.let { currentOnNewBest(it) }
                 when {
                     trainer.attemptCount >= MAX_ATTEMPTS -> buzzer.buzz(Buzz.Cheer)
                     trainer.best != best -> buzzer.buzz(Buzz.Tap)

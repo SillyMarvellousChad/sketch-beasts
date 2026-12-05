@@ -232,6 +232,11 @@ GitHub runs all of these, and builds every app, on
 - The gallery keeps the 40 newest beasts. Making another lets the oldest go.
 - The iOS app is built and its tests run automatically, but it hasn't been played by hand yet.
 
+## Credits
+
+The app icon, a beast with googly eyes, was designed with Claude, an AI assistant made by
+Anthropic.
+
 ## License
 
 [MIT](LICENSE). Made for the Kotlin Student Coding Competition, KotlinConf 2027.

@@ -8,7 +8,7 @@
 Your drawing turns into a wobbly jelly creature. Nobody tells it how to move: it tries
 different ways of wriggling, keeps what works, and gets better while you watch.
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 89% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 90% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
@@ -19,14 +19,16 @@ shared between them.
 
 ## Try it in two minutes
 
-1. **Draw** a body, some legs and a tail, then press **Go**. Every beast gets a pair of
-   googly eyes.
+1. **Draw.** Press **Draw a beast**, draw a body, some legs and a tail, then press **Go**.
+   Every beast gets a pair of googly eyes.
 2. **Watch it learn.** The top bar counts the attempts and shows the best distance so far.
    The creature on screen replays its best attempt. Learning stops after 60 attempts,
    which took about a minute on an Android emulator. On a phone, a little buzz marks each
    new best, and a longer one cheers when it's done.
 3. **Race it.** Press **Race** at any time. It walks the way it learned, over hills. Tap
-   the paper or press **Hop** to help it. You get five hops and 60 seconds.
+   the paper or press **Hop** to help it. You get five hops and 60 seconds. The results
+   show its time and up to three stars: for finishing, for finishing in under 30 seconds,
+   and for finishing without a single hop.
 4. **Press Back** to let it learn some more, or to change the drawing.
 5. **Find it again.** Every beast you make is kept, with its best walk and race times.
    Press **Beasts** on the drawing screen to see them all, and tap one to bring it back.
@@ -119,6 +121,10 @@ your strokes → dots and springs → muscles → physics → learning → race
   *hill climbing*. Each attempt is 16 seconds of simulated walking, run in small slices so
   the screen stays smooth.
 - **Racing.** Courses are made from a number, so the same number always makes the same hills.
+- **The title screen.** The bug walking across it learned its walk with the same trainer
+  as every beast. Its best gait is written into the code, so the title doesn't have to
+  learn for a minute first, and a test checks on every platform that it still walks the
+  right way up.
 - **Googly eyes.** They sit just inside the top front of the drawing. Each pupil is a loose
   dot with its own gravity, so it rolls around as the beast tumbles. The eyes never push the
   creature, so they can't change how it walks or learns.
@@ -140,9 +146,9 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 2,128 | **88.6%** |
-| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 9.6% |
-| Android, Desktop and Web launchers | 44 | 1.8% |
+| Shared by every platform (`shared/src/commonMain`) | 2,459 | **90%** |
+| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 8% |
+| Android, Desktop and Web launchers | 44 | 2% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
 lines of Swift.
@@ -174,8 +180,9 @@ Android's tests run them on the computer's JVM.
 | `shared/src/commonMain/…/engine` | Physics: particles, springs, ground |
 | `shared/src/commonMain/…/creature` | Drawings into creatures, muscles, gaits, googly eyes |
 | `shared/src/commonMain/…/learning` | Random numbers and the gait trainer |
-| `shared/src/commonMain/…/race` | Courses and race rules |
-| `shared/src/commonMain/…/play` | The learning and race screens |
+| `shared/src/commonMain/…/title` | The title screen and its walking bug |
+| `shared/src/commonMain/…/race` | Courses, race rules and stars |
+| `shared/src/commonMain/…/play` | The learning, race and results screens |
 | `shared/src/commonMain/…/share` | Creature codes, and the Share and Load buttons |
 | `shared/src/commonMain/…/feel` | Buzzes |
 | `shared/src/commonMain/…/save` | The book of kept beasts, and how it's written as text |

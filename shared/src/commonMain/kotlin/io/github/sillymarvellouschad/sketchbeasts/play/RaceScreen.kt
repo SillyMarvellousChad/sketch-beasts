@@ -3,22 +3,20 @@ package io.github.sillymarvellouschad.sketchbeasts.play
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,16 +35,21 @@ import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
 import io.github.sillymarvellouschad.sketchbeasts.feel.Buzz
 import io.github.sillymarvellouschad.sketchbeasts.feel.rememberBuzzer
 import io.github.sillymarvellouschad.sketchbeasts.race.Race
+import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceState
 import io.github.sillymarvellouschad.sketchbeasts.race.makeCourse
-import io.github.sillymarvellouschad.sketchbeasts.share.ShareButton
-import io.github.sillymarvellouschad.sketchbeasts.share.shareMessage
+import io.github.sillymarvellouschad.sketchbeasts.race.outcome
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
 import io.github.sillymarvellouschad.sketchbeasts.ui.PAPER_COLOR
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Tenths in one second, for showing times with one decimal place. */
 private const val TENTHS_PER_SECOND = 10
+
+/** How long the end of a race stays on screen before the results appear. */
+private val PAUSE_BEFORE_RESULTS = 1500.milliseconds
 
 /** Space kept below the start of the course, so valleys stay on screen. */
 private val ROOM_BELOW_START = 120.dp
@@ -73,29 +76,31 @@ private fun statusOf(race: Race) =
  * Races the player's creature along course number [courseNumber], walking with the
  * [gait] it learned. Tapping the paper, or the Hop button, makes it hop.
  *
- * @param creatureCode the code of the beast, sent when the player shares a result.
- * @param bestSeconds the best time on this course so far, or null.
- * @param onFinish called with the time when the creature reaches the finish.
+ * @param onRaceOver called with how the race went, a moment after it finishes or time runs out.
  */
 @Composable
 fun RaceScreen(
     strokes: List<InkStroke>,
     gait: Gait,
-    creatureCode: String,
     courseNumber: Int,
-    bestSeconds: Double?,
-    onFinish: (Double) -> Unit,
-    onNextCourse: () -> Unit,
+    onRaceOver: (RaceOutcome) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var tries by remember(courseNumber) { mutableIntStateOf(0) }
-    val race = remember(strokes, gait, courseNumber, tries) { Race(strokes, gait, makeCourse(courseNumber.toLong())) }
+    val race = remember(strokes, gait, courseNumber) { Race(strokes, gait, makeCourse(courseNumber.toLong())) }
     var status by remember(race) { mutableStateOf(statusOf(race)) }
     val textMeasurer = rememberTextMeasurer()
     val buzzer = rememberBuzzer()
     val eyes = remember(race) { GooglyEyes(race.creature) }
     val hop = { if (race.hop()) buzzer.buzz(Buzz.Tap) }
+    val currentOnRaceOver by rememberUpdatedState(onRaceOver)
+
+    LaunchedEffect(race, status.state) {
+        if (status.state != RaceState.Racing) {
+            delay(PAUSE_BEFORE_RESULTS)
+            currentOnRaceOver(race.outcome(courseNumber))
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -111,90 +116,26 @@ fun RaceScreen(
                 Text("Hop (${status.hopsLeft})")
             }
         }
-        Box(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {
-            PhysicsView(
-                stepSeconds = race.stepSeconds,
-                onStep = {
-                    val wasRacing = race.state == RaceState.Racing
-                    race.step()
-                    eyes.step(race.stepSeconds)
-                    status = statusOf(race)
-                    val finishSeconds = race.finishSeconds
-                    if (wasRacing && finishSeconds != null) {
-                        buzzer.buzz(Buzz.Cheer)
-                        onFinish(finishSeconds)
-                    }
-                },
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .pointerInput(race) { detectTapGestures { hop() } },
-            ) {
-                drawRace(race, eyes, textMeasurer)
-            }
-            if (status.state != RaceState.Racing) {
-                RaceResult(
-                    status = status,
-                    creatureCode = creatureCode,
-                    courseNumber = courseNumber,
-                    bestSeconds = bestSeconds,
-                    onRaceAgain = { tries++ },
-                    onNextCourse = onNextCourse,
-                    modifier = Modifier.align(Alignment.Center),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RaceResult(
-    status: RaceStatus,
-    creatureCode: String,
-    courseNumber: Int,
-    bestSeconds: Double?,
-    onRaceAgain: () -> Unit,
-    onNextCourse: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Card(modifier = modifier.padding(16.dp)) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        PhysicsView(
+            stepSeconds = race.stepSeconds,
+            onStep = {
+                val wasRacing = race.state == RaceState.Racing
+                race.step()
+                eyes.step(race.stepSeconds)
+                status = statusOf(race)
+                if (wasRacing && race.state == RaceState.Finished) buzzer.buzz(Buzz.Cheer)
+            },
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .background(PAPER_COLOR)
+                    .pointerInput(race) { detectTapGestures { hop() } },
         ) {
-            Text("Course $courseNumber")
-            val headline =
-                if (status.state == RaceState.Finished) {
-                    "Finished in ${tenthsText(status.tenths)}!"
-                } else {
-                    "Time's up at ${status.percent}%"
-                }
-            Text(headline, style = MaterialTheme.typography.headlineSmall)
-            if (bestSeconds != null) Text("Best time: ${secondsText(bestSeconds)}")
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = onRaceAgain) {
-                    Text("Race again")
-                }
-                Button(onClick = onNextCourse) {
-                    Text("Next course")
-                }
-            }
-            ShareButton(message = { shareMessage(boastAbout(status, courseNumber), creatureCode) })
+            drawRace(race, eyes, textMeasurer)
         }
     }
 }
-
-/** What sharing a race result says about it. */
-private fun boastAbout(
-    status: RaceStatus,
-    courseNumber: Int,
-): String =
-    if (status.state == RaceState.Finished) {
-        "My Sketch Beast finished course $courseNumber in ${tenthsText(status.tenths)}! Can yours beat it?"
-    } else {
-        "My Sketch Beast got ${status.percent}% of the way along course $courseNumber. Can yours do better?"
-    }
 
 /** Draws the hills, the metre marks, the start and finish flags and the creature. */
 private fun DrawScope.drawRace(

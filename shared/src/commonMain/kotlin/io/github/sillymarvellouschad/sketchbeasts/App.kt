@@ -21,13 +21,16 @@ import io.github.sillymarvellouschad.sketchbeasts.gallery.GalleryScreen
 import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
 import io.github.sillymarvellouschad.sketchbeasts.play.LearnScreen
 import io.github.sillymarvellouschad.sketchbeasts.play.RaceScreen
+import io.github.sillymarvellouschad.sketchbeasts.play.ResultsScreen
+import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
 import io.github.sillymarvellouschad.sketchbeasts.save.Storage
 import io.github.sillymarvellouschad.sketchbeasts.save.rememberStorage
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
+import io.github.sillymarvellouschad.sketchbeasts.title.TitleScreen
 
 /** The screens of the game. */
-private enum class Screen { Draw, Gallery, Learn, Race }
+private enum class Screen { Title, Draw, Gallery, Learn, Race, Results }
 
 /** Every drawing learns from the same seed, so the same drawing learns the same way anywhere. */
 private const val LEARNING_SEED = 2026L
@@ -75,6 +78,7 @@ private fun CurrentScreen(
 ) {
     val trainer = game.trainer
     val raceGait = game.raceGait
+    val outcome = game.outcome
     when {
         game.screen == Screen.Learn && trainer != null -> {
             LearnScreen(
@@ -91,23 +95,54 @@ private fun CurrentScreen(
             RaceScreen(
                 strokes = game.creatureShape,
                 gait = raceGait,
-                creatureCode = game.creatureCode,
                 courseNumber = game.courseNumber,
-                bestSeconds = game.book[game.creatureCode]?.bestTimes?.get(game.courseNumber),
-                onFinish = game::recordTime,
-                onNextCourse = { game.courseNumber++ },
+                onRaceOver = game::raceOver,
                 onBack = { game.screen = Screen.Learn },
                 modifier = modifier,
             )
         }
 
-        game.screen == Screen.Gallery -> {
+        game.screen == Screen.Results && outcome != null -> {
+            ResultsScreen(
+                outcome = outcome,
+                previousBest = game.previousBest,
+                creatureCode = game.creatureCode,
+                onRaceAgain = { game.screen = Screen.Race },
+                onNextCourse = game::nextCourse,
+                onLearn = { game.screen = Screen.Learn },
+                modifier = modifier,
+            )
+        }
+
+        else -> {
+            MenuScreen(game, density, modifier)
+        }
+    }
+}
+
+/** Shows the title, the drawing paper or the gallery. */
+@Composable
+private fun MenuScreen(
+    game: Game,
+    density: Float,
+    modifier: Modifier = Modifier,
+) {
+    when (game.screen) {
+        Screen.Title -> {
+            TitleScreen(
+                onDraw = { game.screen = Screen.Draw },
+                onBeasts = game::openGallery,
+                modifier = modifier,
+            )
+        }
+
+        Screen.Gallery -> {
             GalleryScreen(
                 beasts = game.book.beasts,
                 onPick = { code -> game.load(code, density) },
                 onForget = game::forget,
                 onLoad = { code -> game.load(code, density) },
-                onBack = { game.screen = Screen.Draw },
+                onBack = game::closeGallery,
                 modifier = modifier,
             )
         }
@@ -116,7 +151,7 @@ private fun CurrentScreen(
             DrawScreen(
                 strokes = game.strokes,
                 onGo = game::go,
-                onBeasts = { game.screen = Screen.Gallery },
+                onBeasts = game::openGallery,
                 modifier = modifier,
             )
         }
@@ -131,7 +166,10 @@ private fun CurrentScreen(
 private class Game(
     private val storage: Storage,
 ) {
-    var screen by mutableStateOf(Screen.Draw)
+    var screen by mutableStateOf(Screen.Title)
+
+    /** The screen to go back to when the gallery closes. */
+    private var beforeGallery = Screen.Draw
 
     /** The drawing on the paper. */
     val strokes = mutableStateListOf<InkStroke>()
@@ -151,6 +189,12 @@ private class Game(
     var raceGait by mutableStateOf<Gait?>(null)
         private set
     var courseNumber by mutableIntStateOf(1)
+
+    /** How the last race went, and the beast's best time on that course before it. */
+    var outcome by mutableStateOf<RaceOutcome?>(null)
+        private set
+    var previousBest by mutableStateOf<Double?>(null)
+        private set
 
     /** Every beast kept so far, with its records. */
     var book by mutableStateOf(BeastBook.fromText(storage.read()))
@@ -184,7 +228,27 @@ private class Game(
 
     fun recordDistance(distance: Double) = changeBook { it.withDistance(creatureCode, distance) }
 
-    fun recordTime(seconds: Double) = changeBook { it.withTime(creatureCode, courseNumber, seconds) }
+    /** Remembers how a race went, keeps a finishing time, and shows the results. */
+    fun raceOver(result: RaceOutcome) {
+        previousBest = book[creatureCode]?.bestTimes?.get(result.course)
+        result.finishSeconds?.let { seconds -> changeBook { it.withTime(creatureCode, result.course, seconds) } }
+        outcome = result
+        screen = Screen.Results
+    }
+
+    fun nextCourse() {
+        courseNumber++
+        screen = Screen.Race
+    }
+
+    fun openGallery() {
+        beforeGallery = screen
+        screen = Screen.Gallery
+    }
+
+    fun closeGallery() {
+        screen = beforeGallery
+    }
 
     fun forget(code: String) = changeBook { it.without(code) }
 

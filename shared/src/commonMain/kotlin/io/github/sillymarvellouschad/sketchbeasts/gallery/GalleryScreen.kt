@@ -56,7 +56,8 @@ private const val CANT_RACE_ALPHA = 0.4f
 /**
  * Every beast the player has kept, newest first, with its records. Tapping one brings it
  * back to learn and race again. Once two beasts have learned to walk, they can race each
- * other: press Race beasts, tap two to four of them, then Race!
+ * other: press Race beasts, tap two to four of them, then Race! Until then, the bar at the
+ * bottom says what to do.
  *
  * @param beasts the beasts to show.
  * @param onPick called with a beast's code when the player taps it.
@@ -96,8 +97,10 @@ fun GalleryScreen(
                 modifier = paper,
             )
         }
-        if (beasts.count { it.canRace } >= FEWEST_RACERS) {
+        if (beasts.isNotEmpty()) {
             RaceBar(
+                beastCount = beasts.size,
+                racerCount = beasts.count { it.canRace },
                 picking = picking,
                 pickedCount = picked.size,
                 onStart = { picking = true },
@@ -186,9 +189,17 @@ private fun List<String>.toggling(beast: SavedBeast): List<String> =
         else -> this
     }
 
-/** The bar under the beasts for starting a beast race, and for picking who races. */
+/**
+ * The bar under the beasts for starting a beast race, and for picking who races. Until
+ * two beasts can race, it says what to do, so racing is never a hidden secret.
+ *
+ * @param beastCount how many beasts there are.
+ * @param racerCount how many of them have learned a walk, so they can race.
+ */
 @Composable
 private fun RaceBar(
+    beastCount: Int,
+    racerCount: Int,
     picking: Boolean,
     pickedCount: Int,
     onStart: () -> Unit,
@@ -209,9 +220,18 @@ private fun RaceBar(
                 Text("Race!")
             }
         } else {
-            Text("Race your beasts against each other", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            Button(onClick = onStart) {
-                Text("Race beasts")
+            val ready = racerCount >= FEWEST_RACERS
+            val message =
+                when {
+                    ready -> "Race your beasts against each other"
+                    beastCount < FEWEST_RACERS -> "Make another beast, then race them against each other"
+                    else -> "Beasts race once they've learned to walk. Tap a beast to teach it, then come back."
+                }
+            Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            if (ready) {
+                Button(onClick = onStart) {
+                    Text("Race beasts")
+                }
             }
         }
     }

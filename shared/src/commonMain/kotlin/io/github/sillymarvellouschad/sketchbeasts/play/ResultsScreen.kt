@@ -57,6 +57,7 @@ private const val STAR_INNER_RADIUS = 0.45f
  *
  * @param previousBest the beast's best time on this course before this race, or null.
  * @param creatureCode the beast's code, for its picture and for sharing.
+ * @param beastName what the beast is called, for sharing.
  * @param onLearn called when the player wants the beast to learn some more.
  */
 @Composable
@@ -64,6 +65,7 @@ fun ResultsScreen(
     outcome: RaceOutcome,
     previousBest: Double?,
     creatureCode: String,
+    beastName: String,
     onRaceAgain: () -> Unit,
     onNextCourse: () -> Unit,
     onLearn: () -> Unit,
@@ -79,7 +81,7 @@ fun ResultsScreen(
                 Text("Learn more")
             }
             Text("Course ${outcome.course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            ShareButton(message = { shareMessage(boastAbout(outcome), creatureCode) })
+            ShareButton(message = { shareMessage(boastAbout(outcome, beastName), creatureCode) })
         }
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {
             // Centred in the space when it fits, and scrollable when it doesn't, such as on a phone turned sideways.
@@ -195,12 +197,15 @@ private fun StarShape(
 private fun percentOf(outcome: RaceOutcome): Int = (outcome.progress * PERCENT).toInt()
 
 /** What sharing a race result says about it. */
-private fun boastAbout(outcome: RaceOutcome): String {
+private fun boastAbout(
+    outcome: RaceOutcome,
+    name: String,
+): String {
     val seconds = outcome.finishSeconds
     return if (seconds != null) {
-        "My Sketch Beast finished course ${outcome.course} in ${secondsText(seconds)} and earned " +
+        "My Sketch Beast $name finished course ${outcome.course} in ${secondsText(seconds)} and earned " +
             "${outcome.stars.size} of ${Star.entries.size} stars! Can yours beat it?"
     } else {
-        "My Sketch Beast got ${percentOf(outcome)}% of the way along course ${outcome.course}. Can yours do better?"
+        "My Sketch Beast $name got ${percentOf(outcome)}% of the way along course ${outcome.course}. Can yours do better?"
     }
 }

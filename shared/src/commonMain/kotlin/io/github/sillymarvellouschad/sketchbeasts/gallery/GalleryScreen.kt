@@ -20,9 +20,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,13 +32,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.sillymarvellouschad.sketchbeasts.play.metres
 import io.github.sillymarvellouschad.sketchbeasts.play.secondsText
+import io.github.sillymarvellouschad.sketchbeasts.save.BeastNames
 import io.github.sillymarvellouschad.sketchbeasts.save.SavedBeast
 import io.github.sillymarvellouschad.sketchbeasts.share.LoadDialog
 import io.github.sillymarvellouschad.sketchbeasts.ui.INK_COLOR
@@ -62,6 +70,7 @@ private const val CANT_RACE_ALPHA = 0.4f
  * @param beasts the beasts to show.
  * @param onPick called with a beast's code when the player taps it.
  * @param onForget called with a beast's code once the player has said to forget it.
+ * @param onRename called with a beast's code and the name the player gave it.
  * @param onLoad called with a friend's creature code when the player loads one.
  * @param onRace called with the codes of the beasts picked to race, in the order they were picked.
  */
@@ -70,6 +79,7 @@ fun GalleryScreen(
     beasts: List<SavedBeast>,
     onPick: (String) -> Unit,
     onForget: (String) -> Unit,
+    onRename: (String, String) -> Unit,
     onLoad: (String) -> Unit,
     onRace: (List<String>) -> Unit,
     onBack: () -> Unit,
@@ -77,6 +87,7 @@ fun GalleryScreen(
 ) {
     var loading by remember { mutableStateOf(false) }
     var forgetting by remember { mutableStateOf<String?>(null) }
+    var renaming by remember { mutableStateOf<SavedBeast?>(null) }
     var picking by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf(emptyList<String>()) }
 
@@ -94,6 +105,7 @@ fun GalleryScreen(
                 picked = picked,
                 onClick = { beast -> if (picking) picked = picked.toggling(beast) else onPick(beast.code) },
                 onForget = { beast -> forgetting = beast.code },
+                onRename = { beast -> renaming = beast },
                 modifier = paper,
             )
         }
@@ -112,24 +124,98 @@ fun GalleryScreen(
             )
         }
     }
+    GalleryDialogs(
+        loading = loading,
+        forgetting = forgetting,
+        renaming = renaming,
+        onLoad = onLoad,
+        onForget = onForget,
+        onRename = onRename,
+        onClose = {
+            loading = false
+            forgetting = null
+            renaming = null
+        },
+    )
+}
+
+/** Whichever dialog is open: loading a code, forgetting a beast or naming one. */
+@Composable
+private fun GalleryDialogs(
+    loading: Boolean,
+    forgetting: String?,
+    renaming: SavedBeast?,
+    onLoad: (String) -> Unit,
+    onForget: (String) -> Unit,
+    onRename: (String, String) -> Unit,
+    onClose: () -> Unit,
+) {
     if (loading) {
         LoadDialog(
             onLoad = { code ->
-                loading = false
+                onClose()
                 onLoad(code)
             },
-            onDismiss = { loading = false },
+            onDismiss = onClose,
         )
     }
     forgetting?.let { code ->
         ForgetDialog(
             onForget = {
-                forgetting = null
+                onClose()
                 onForget(code)
             },
-            onDismiss = { forgetting = null },
+            onDismiss = onClose,
         )
     }
+    renaming?.let { beast ->
+        RenameDialog(
+            current = beast.displayName,
+            onRename = { name ->
+                onClose()
+                onRename(beast.code, name)
+            },
+            onDismiss = onClose,
+        )
+    }
+}
+
+/**
+ * Asks for a new name for a beast. Leaving it blank gives back the name it started with.
+ * The old name starts selected, so typing replaces it.
+ */
+@Composable
+private fun RenameDialog(
+    current: String,
+    onRename: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by remember { mutableStateOf(TextFieldValue(current, selection = TextRange(0, current.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Name your beast") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.copy(text = it.text.take(BeastNames.LONGEST)) },
+                label = { Text("Name") },
+                singleLine = true,
+                modifier = Modifier.focusRequester(focus),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onRename(name.text) }) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    )
 }
 
 @Composable
@@ -160,6 +246,7 @@ private fun BeastGrid(
     picked: List<String>,
     onClick: (SavedBeast) -> Unit,
     onForget: (SavedBeast) -> Unit,
+    onRename: (SavedBeast) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
@@ -176,6 +263,7 @@ private fun BeastGrid(
                 pickedAs = picked.indexOf(beast.code).takeIf { it >= 0 }?.let { RACER_INKS[it] },
                 onClick = { onClick(beast) },
                 onForget = { onForget(beast) },
+                onRename = { onRename(beast) },
             )
         }
     }
@@ -250,6 +338,7 @@ private fun BeastCard(
     pickedAs: RacerInk?,
     onClick: () -> Unit,
     onForget: () -> Unit,
+    onRename: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cantRace = picking && !beast.canRace
@@ -260,9 +349,16 @@ private fun BeastCard(
     ) {
         BeastPicture(beast.code, Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp), color = pickedAs?.color ?: INK_COLOR)
         Column(modifier = Modifier.padding(horizontal = 12.dp)) {
+            Text(
+                beast.displayName,
+                color = pickedAs?.color ?: INK_COLOR,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             when {
                 pickedAs != null -> {
-                    Text("The ${pickedAs.name} one", color = pickedAs.color, fontWeight = FontWeight.Bold)
+                    Text("Racing in ${pickedAs.name}", color = pickedAs.color, style = MaterialTheme.typography.bodyMedium)
                 }
 
                 cantRace -> {
@@ -281,8 +377,13 @@ private fun BeastCard(
             }
         }
         if (!picking) {
-            TextButton(onClick = onForget, modifier = Modifier.align(Alignment.End)) {
-                Text("Forget")
+            Row(modifier = Modifier.align(Alignment.End)) {
+                TextButton(onClick = onRename) {
+                    Text("Rename")
+                }
+                TextButton(onClick = onForget) {
+                    Text("Forget")
+                }
             }
         }
     }

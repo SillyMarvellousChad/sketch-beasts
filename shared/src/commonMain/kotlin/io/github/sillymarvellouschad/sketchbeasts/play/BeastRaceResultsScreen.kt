@@ -68,7 +68,7 @@ fun BeastRaceResultsScreen(
                 Text("My beasts")
             }
             Text("Course ${outcomes[winner].course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            ShareButton(message = { shareMessage(boastAbout(winner, outcomes[winner]), racers[winner].code) })
+            ShareButton(message = { shareMessage(boastAbout(racers[winner].name, outcomes[winner]), racers[winner].code) })
         }
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {
             Column(
@@ -81,7 +81,7 @@ fun BeastRaceResultsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
-                Text(headlineOf(winner, outcomes[winner]), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
+                Text(headlineOf(racers[winner].name, outcomes[winner]), style = MaterialTheme.typography.headlineSmall, color = INK_COLOR)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (index in order) {
                         PlaceLine(places[index], index, racers[index], outcomes[index])
@@ -120,43 +120,33 @@ private fun PlaceLine(
         Text(ordinal(place), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.width(56.dp))
         BeastPicture(racer.code, Modifier.size(72.dp), color = ink.color)
         Column {
-            Text("The ${ink.name} one", color = ink.color, fontWeight = FontWeight.Bold)
+            Text(racer.name, color = ink.color, fontWeight = FontWeight.Bold)
             Text(howItDid(outcome), color = INK_COLOR)
         }
     }
 }
 
 private fun headlineOf(
-    winner: Int,
+    name: String,
     outcome: RaceOutcome,
-): String {
-    val name = RACER_INKS[winner].name.replaceFirstChar { it.uppercase() }
-    return if (outcome.finishSeconds != null) "$name wins!" else "Time's up! $name got furthest."
-}
+): String = if (outcome.finishSeconds != null) "$name wins!" else "Time's up! $name got furthest."
 
 private fun howItDid(outcome: RaceOutcome): String {
     val seconds = outcome.finishSeconds
     return if (seconds != null) "Finished in ${secondsText(seconds)}" else "Got ${percentOf(outcome)}% of the way"
 }
 
-/** How people say the first places. After these, it's 4th, 5th and so on. */
-private val FIRST_PLACES = listOf("1st", "2nd", "3rd")
-
-/** A place as people say it: 1st, 2nd, 3rd, 4th. */
-private fun ordinal(place: Int): String = FIRST_PLACES.getOrElse(place - 1) { "${place}th" }
-
 private fun percentOf(outcome: RaceOutcome): Int = (outcome.progress * PERCENT).toInt()
 
 /** What sharing a beast race says. The link is to the winner. */
 private fun boastAbout(
-    winner: Int,
+    name: String,
     outcome: RaceOutcome,
 ): String {
-    val name = RACER_INKS[winner].name
     val seconds = outcome.finishSeconds
     return if (seconds != null) {
-        "My Sketch Beasts raced on course ${outcome.course}, and the $name one won in ${secondsText(seconds)}! Can yours beat it?"
+        "My Sketch Beasts raced on course ${outcome.course}, and $name won in ${secondsText(seconds)}! Can yours beat it?"
     } else {
-        "My Sketch Beasts raced on course ${outcome.course}, and the $name one got ${percentOf(outcome)}% of the way. Can yours do better?"
+        "My Sketch Beasts raced on course ${outcome.course}, and $name got ${percentOf(outcome)}% of the way. Can yours do better?"
     }
 }

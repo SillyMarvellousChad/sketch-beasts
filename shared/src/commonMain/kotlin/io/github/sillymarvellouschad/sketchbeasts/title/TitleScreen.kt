@@ -54,6 +54,7 @@ private val BUTTON_WIDTH = 320.dp
 fun TitleScreen(
     onDraw: () -> Unit,
     onBeasts: () -> Unit,
+    onLeaderboard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val demo = remember { Demo() }
@@ -90,6 +91,9 @@ fun TitleScreen(
         }
         OutlinedButton(onClick = onBeasts, modifier = buttonSize) {
             Text("My beasts")
+        }
+        OutlinedButton(onClick = onLeaderboard, modifier = buttonSize) {
+            Text("Leaderboard")
         }
     }
 }

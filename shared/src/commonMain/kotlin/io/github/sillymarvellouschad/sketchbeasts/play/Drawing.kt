@@ -38,6 +38,12 @@ internal fun metres(units: Double): String {
     return "$sign${abs(tenths) / TENTHS}.${abs(tenths) % TENTHS} m"
 }
 
+/** How people say the first places. After these, it's 4th, 5th and so on. */
+private val FIRST_PLACES = listOf("1st", "2nd", "3rd")
+
+/** A place as people say it: 1st, 2nd, 3rd, 4th. */
+internal fun ordinal(place: Int): String = FIRST_PLACES.getOrElse(place - 1) { "${place}th" }
+
 /** A time given in tenths of a second, like "18.3 s". */
 internal fun tenthsText(tenths: Int): String = "${tenths / TENTHS}.${tenths % TENTHS} s"
 

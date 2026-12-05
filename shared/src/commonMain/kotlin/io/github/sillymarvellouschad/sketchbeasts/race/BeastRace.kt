@@ -9,11 +9,13 @@ import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
  * @param code the beast's creature code.
  * @param shape its drawing, unpacked from [code].
  * @param gait the walk it learned.
+ * @param name what the beast is called.
  */
 class Racer(
     val code: String,
     val shape: List<InkStroke>,
     val gait: Gait,
+    val name: String = code,
 )
 
 /**

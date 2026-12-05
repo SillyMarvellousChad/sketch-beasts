@@ -22,6 +22,7 @@ import io.github.sillymarvellouschad.sketchbeasts.creature.Gait
 import io.github.sillymarvellouschad.sketchbeasts.draw.DrawScreen
 import io.github.sillymarvellouschad.sketchbeasts.draw.InkStroke
 import io.github.sillymarvellouschad.sketchbeasts.gallery.GalleryScreen
+import io.github.sillymarvellouschad.sketchbeasts.gallery.LeaderboardScreen
 import io.github.sillymarvellouschad.sketchbeasts.learning.Attempt
 import io.github.sillymarvellouschad.sketchbeasts.learning.GaitTrainer
 import io.github.sillymarvellouschad.sketchbeasts.play.BeastRaceResultsScreen
@@ -32,6 +33,7 @@ import io.github.sillymarvellouschad.sketchbeasts.play.ResultsScreen
 import io.github.sillymarvellouschad.sketchbeasts.race.RaceOutcome
 import io.github.sillymarvellouschad.sketchbeasts.race.Racer
 import io.github.sillymarvellouschad.sketchbeasts.save.BeastBook
+import io.github.sillymarvellouschad.sketchbeasts.save.BeastNames
 import io.github.sillymarvellouschad.sketchbeasts.save.Storage
 import io.github.sillymarvellouschad.sketchbeasts.save.rememberStorage
 import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
@@ -133,6 +135,7 @@ private fun CurrentScreen(
             LearnScreen(
                 trainer = trainer,
                 creatureCode = game.creatureCode,
+                beastName = game.beastName,
                 onNewBest = game::recordBest,
                 onRace = game::race,
                 onBack = game::back,
@@ -156,6 +159,7 @@ private fun CurrentScreen(
                 outcome = outcome,
                 previousBest = game.previousBest,
                 creatureCode = game.creatureCode,
+                beastName = game.beastName,
                 onRaceAgain = { game.screen = Screen.Race },
                 onNextCourse = game::nextCourse,
                 onLearn = { game.screen = Screen.Learn },
@@ -181,8 +185,13 @@ private fun MenuScreen(
             TitleScreen(
                 onDraw = { game.screen = Screen.Draw },
                 onBeasts = game::openGallery,
+                onLeaderboard = { game.screen = Screen.Leaderboard },
                 modifier = modifier,
             )
+        }
+
+        Screen.Leaderboard -> {
+            LeaderboardScreen(book = game.book, onBack = game::back, modifier = modifier)
         }
 
         Screen.Gallery -> {
@@ -190,6 +199,7 @@ private fun MenuScreen(
                 beasts = game.book.beasts,
                 onPick = { code -> game.load(code, density) },
                 onForget = game::forget,
+                onRename = game::rename,
                 onLoad = { code -> game.load(code, density) },
                 onRace = game::startBeastRace,
                 onBack = game::back,
@@ -312,6 +322,14 @@ private class Game(
 
     fun forget(code: String) = changeBook { it.without(code) }
 
+    fun rename(
+        code: String,
+        name: String,
+    ) = changeBook { it.withName(code, name) }
+
+    /** What the beast on the go is called. */
+    val beastName: String get() = book[creatureCode]?.displayName ?: BeastNames.defaultFor(creatureCode)
+
     /** The beasts in the beast race, in the order they were picked, and how they did last time. */
     var racers by mutableStateOf(emptyList<Racer>())
         private set
@@ -324,9 +342,10 @@ private class Game(
     fun startBeastRace(codes: List<String>) {
         racers =
             codes.mapNotNull { code ->
-                val gait = book[code]?.gait
+                val beast = book[code]
+                val gait = beast?.gait
                 val shape = CreatureCode.decode(code)
-                if (gait != null && shape != null) Racer(code, shape, gait) else null
+                if (gait != null && shape != null) Racer(code, shape, gait, beast.displayName) else null
             }
         if (racers.size >= 2) screen = Screen.BeastRace
     }

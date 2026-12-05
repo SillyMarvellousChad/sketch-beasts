@@ -45,4 +45,9 @@ class ScreenTest {
     fun aBeastRacesFinishingOrderGoesBackToTheBeastsRatherThanRacingAgain() {
         assertEquals(Screen.Gallery, Screen.BeastRaceResults.back(beforeGallery = Screen.Title))
     }
+
+    @Test
+    fun theLeaderboardGoesBackToTheTitle() {
+        assertEquals(Screen.Title, Screen.Leaderboard.back(beforeGallery = Screen.Draw))
+    }
 }

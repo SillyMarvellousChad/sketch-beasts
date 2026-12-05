@@ -80,6 +80,7 @@ private val RESTING = Gait(cyclesPerSecond = 1.0, rhythms = List(Gait.MUSCLE_GRO
  * better. A flag marks the best distance and the camera follows the creature.
  *
  * @param creatureCode the code of the beast, sent when the player shares it.
+ * @param beastName what the beast is called, for sharing.
  * @param onNewBest called with the attempt each time the beast walks further than before.
  * @param onRace called with the best gait so far when the player presses Race.
  */
@@ -87,6 +88,7 @@ private val RESTING = Gait(cyclesPerSecond = 1.0, rhythms = List(Gait.MUSCLE_GRO
 fun LearnScreen(
     trainer: GaitTrainer,
     creatureCode: String,
+    beastName: String,
     onNewBest: (Attempt) -> Unit,
     onRace: (Gait) -> Unit,
     onBack: () -> Unit,
@@ -131,7 +133,7 @@ fun LearnScreen(
                 Text("Back")
             }
             Text(statusText(attemptCount, best), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            ShareButton(message = { shareMessage(boastAbout(best), creatureCode) })
+            ShareButton(message = { shareMessage(boastAbout(best, beastName), creatureCode) })
             Button(onClick = { best?.let { onRace(it.gait) } }, enabled = best != null) {
                 Text("Race")
             }
@@ -162,11 +164,14 @@ private fun statusText(
     }
 
 /** What sharing the beast says about it. */
-private fun boastAbout(best: Attempt?): String =
+private fun boastAbout(
+    best: Attempt?,
+    name: String,
+): String =
     if (best == null || best.distance <= 0) {
-        "Meet my Sketch Beast! Can you teach it to walk?"
+        "Meet my Sketch Beast, $name! Can you teach it to walk?"
     } else {
-        "My Sketch Beast taught itself to walk ${metres(best.distance)}! Can yours beat it?"
+        "My Sketch Beast $name taught itself to walk ${metres(best.distance)}! Can yours beat it?"
     }
 
 /**

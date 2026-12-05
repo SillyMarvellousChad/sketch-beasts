@@ -10,7 +10,7 @@ different ways of wriggling, keeps what works, and gets better while you watch.
 
 <p align="center"><img src="docs/images/learning.gif" width="480" alt="A drawn dog with googly eyes tumbling along as it learns to walk, while the top bar counts the attempts and its best distance grows from 1.7 to 16.2 metres"></p>
 
-Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 91% of its Kotlin code is
+Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 93% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
@@ -19,14 +19,17 @@ shared between them.
 |:---:|:---:|:---:|
 | <img src="docs/images/title.png" width="240" alt="The title screen: Sketch Beasts, a tagline, and a bug with googly eyes walking along, above the Draw a beast and My beasts buttons"> | <img src="docs/images/draw.png" width="240" alt="A drawn dog with a box body, a round head, four legs and a tail"> | <img src="docs/images/learn.png" width="240" alt="The dog doing a handstand as it learns, at attempt 11 with a best of 16.2 metres"> |
 | **3. Race** | **4. Results** | **5. My beasts** |
-| <img src="docs/images/race.png" width="240" alt="The dog bounding over the hills, 5 seconds into the race with five hops left"> | <img src="docs/images/results.png" width="240" alt="The results: finished in 13.1 seconds, its best time, and all three stars"> | <img src="docs/images/gallery.png" width="240" alt="My beasts: five kept beasts drawn small with googly eyes, how far each walked, and the dog's time on course 1"> |
+| <img src="docs/images/race.png" width="240" alt="The dog bounding over the hills, 5 seconds into the race with five hops left"> | <img src="docs/images/results.png" width="240" alt="The results: finished in 13.1 seconds, its best time, and all three stars"> | <img src="docs/images/gallery.png" width="240" alt="My beasts: Rocket, Brave Bean and Wobbly Pancake drawn small with googly eyes, each with its name, how far it walked, its course times, and Rename and Forget buttons"> |
 | **6. Pick racers** | **7. Beast race** | **8. Finishing order** |
-| <img src="docs/images/pick.png" width="240" alt="My beasts while picking racers: the dog in black, the box in red and the bug in blue, and two beasts greyed out because they still need to learn"> | <img src="docs/images/beast-race.png" width="240" alt="The black dog and the red box neck and neck over the hills, passing through each other, with a track along the top showing the blue bug far behind"> | <img src="docs/images/finishing-order.png" width="240" alt="Black wins: 1st the black dog in 13.1 seconds, 2nd the red box in 14.0 seconds, 3rd the blue bug, which got 79% of the way"> |
+| <img src="docs/images/pick.png" width="240" alt="Picking racers in My beasts: Rocket in black, Brave Bean in red and Wobbly Pancake in blue, each card bordered in its racing ink"> | <img src="docs/images/beast-race.png" width="240" alt="Rocket crossing the finish line with its name above it, a card saying 1st, Rocket, 7.2 seconds, and a See results button, while the track along the top shows the red and blue beasts behind"> | <img src="docs/images/finishing-order.png" width="240" alt="Rocket wins: 1st Rocket in 7.2 seconds, 2nd Wobbly Pancake in 40.4 seconds, 3rd Brave Bean, which got 62% of the way"> |
+| **9. Name your beast** | **10. Leaderboard** | **11. Shape tools** |
+| <img src="docs/images/rename.png" width="240" alt="The Name your beast box over My beasts, with the old name, Brave Bean, selected ready to type over"> | <img src="docs/images/leaderboard.png" width="240" alt="The leaderboard: furthest walk, 1st Rocket 47.1 metres, 2nd Brave Bean, 3rd Wobbly Pancake, and fastest on course 1, 1st Rocket 7.2 seconds, 2nd Wobbly Pancake 40.4 seconds"> | <img src="docs/images/shapes.png" width="240" alt="The drawing paper with the tool buttons above it, pen, line, box, oval and triangle, and a beast made of a box body, an oval head with a triangle hat, straight legs and a pen-drawn tail"> |
 
 ## Try it in two minutes
 
 1. **Draw.** Press **Draw a beast**, draw a body, some legs and a tail, then press **Go**.
-   Every beast gets a pair of googly eyes.
+   Draw freehand with the pen, or use the buttons above the paper to drag out straight
+   lines, boxes, ovals and triangles. Every beast gets a pair of googly eyes.
 2. **Watch it learn.** The top bar counts the attempts and shows the best distance so far.
    The creature on screen replays its best attempt. Learning stops after 60 attempts,
    which took about a minute on an Android emulator. On a phone, a little buzz marks each
@@ -39,10 +42,15 @@ shared between them.
    gesture works too, and so does Esc on Desktop.
 5. **Find it again.** Every beast you make is kept, with its best walk and race times.
    Press **Beasts** on the drawing screen to see them all, and tap one to bring it back.
+   Each beast starts with a name like *Sneaky Bagel*; press **Rename** to give it your own.
 6. **Race your beasts against each other.** In **My beasts**, press **Race beasts**, tap two
-   to four beasts that have learned to walk, and press **Race!** Each runs in its own ink,
-   and the same beasts always finish in the same order.
-7. **Share it.** Press **Share** to send your beast to a friend as a link. The link opens
+   to four beasts that have learned to walk, and press **Race!** Each runs in its own ink
+   with its name above it. As each one crosses the line, a card shows its place, and
+   **See results** skips the wait for the slowest. The same beasts always finish in the same
+   order.
+7. **Check the leaderboard.** Press **Leaderboard** on the title screen to see who walked
+   furthest, and who's fastest on each course.
+8. **Share it.** Press **Share** to send your beast to a friend as a link. The link opens
    it in the web demo, and in the apps you can paste it into **Beasts → Load code**. Your
    friend gets exactly the same beast, so it learns exactly the same way.
 
@@ -141,9 +149,14 @@ your strokes → dots and springs → muscles → physics → learning → race
 - **Sharing.** A drawing packs into a short code: its points on a grid from 0 to 255, one
   byte for each coordinate, written in Base64 so it fits in a link. Every creature is built
   from its code, even your own, so a shared beast is exactly the same as the original.
-- **Saving.** Every beast is kept as its code, its records and the walk it learned, one
-  line of text each. A beast brought back from the gallery learns again from the start, and
+- **Saving.** Every beast is kept as its code, its records, the walk it learned and its
+  name, one line of text each. A beast brought back from the gallery learns again from the start, and
   because learning always comes out the same, it gets exactly as good as before.
+- **Names.** A beast's first name comes from its code, mixed into a number with plain whole
+  number sums that every platform does the same way, so a friend's copy has the same name.
+  A test checks the name on every platform.
+- **Shape tools.** A box, oval or triangle is made into points just like a pen line, so the
+  rest of the game treats it like anything else you drew.
 - **Beast races.** Each beast runs its own race in its own world, on the same hills, so
   they pass through each other instead of crashing: the race is about who learned to walk
   best, and nobody hops. A beast races exactly the same alone as with others, which a test
@@ -160,9 +173,9 @@ your strokes → dots and springs → muscles → physics → learning → race
 
 | Code | Lines | Share |
 |---|---:|---:|
-| Shared by every platform (`shared/src/commonMain`) | 3,040 | **91%** |
-| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 7% |
-| Android, Desktop and Web launchers | 54 | 2% |
+| Shared by every platform (`shared/src/commonMain`) | 3,629 | **93%** |
+| Platform code in `shared` (sharing, buzzing, saving, and the iOS entry point) | 231 | 6% |
+| Android, Desktop and Web launchers | 54 | 1% |
 
 Lines of Kotlin, not counting blank lines, comments or tests. The iOS launcher adds 24
 lines of Swift.
@@ -190,7 +203,7 @@ Android's tests run them on the computer's JVM.
 
 | Folder | What's inside |
 |---|---|
-| `shared/src/commonMain/…/draw` | The drawing pad |
+| `shared/src/commonMain/…/draw` | The drawing pad and its shape tools |
 | `shared/src/commonMain/…/engine` | Physics: particles, springs, ground |
 | `shared/src/commonMain/…/creature` | Drawings into creatures, muscles, gaits, googly eyes |
 | `shared/src/commonMain/…/learning` | Random numbers and the gait trainer |
@@ -199,8 +212,8 @@ Android's tests run them on the computer's JVM.
 | `shared/src/commonMain/…/play` | The learning, race, results and beast race screens |
 | `shared/src/commonMain/…/share` | Creature codes, and the Share and Load buttons |
 | `shared/src/commonMain/…/feel` | Buzzes |
-| `shared/src/commonMain/…/save` | The book of kept beasts, and how it's written as text |
-| `shared/src/commonMain/…/gallery` | The *My beasts* screen |
+| `shared/src/commonMain/…/save` | The book of kept beasts, their names, the leaderboard, and how it's all written as text |
+| `shared/src/commonMain/…/gallery` | The *My beasts* and leaderboard screens |
 | `shared/src/<platform>Main/…/share`, `…/feel`, `…/save` | How each platform shares, buzzes and saves |
 | `androidApp`, `desktopApp`, `webApp`, `iosApp` | A small launcher for each platform |
 

@@ -14,6 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +48,7 @@ fun DrawScreen(
 ) {
     // A single tap makes a dot, and dots can't become a creature.
     val canGo = strokes.any { it.points.size >= 2 }
+    var tool by remember { mutableStateOf(Tool.Pen) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -70,6 +75,7 @@ fun DrawScreen(
                 Text("Go")
             }
         }
+        ToolBar(tool = tool, onTool = { tool = it })
         Box(
             modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR),
             contentAlignment = Alignment.Center,
@@ -78,6 +84,7 @@ fun DrawScreen(
                 strokes = strokes,
                 onStrokeFinish = { stroke -> strokes.add(stroke) },
                 modifier = Modifier.fillMaxSize().semantics { contentDescription = "Drawing paper. Draw your beast here." },
+                tool = tool,
             )
             // Blank paper can puzzle a new player, so say what to do until the first line is drawn.
             // The hint takes no touches, so drawing over it works.

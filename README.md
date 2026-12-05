@@ -8,14 +8,18 @@
 Your drawing turns into a wobbly jelly creature. Nobody tells it how to move: it tries
 different ways of wriggling, keeps what works, and gets better while you watch.
 
+<p align="center"><img src="docs/images/learning.gif" width="480" alt="A drawn dog with googly eyes tumbling along as it learns to walk, while the top bar counts the attempts and its best distance grows from 1.7 to 16.2 metres"></p>
+
 Sketch Beasts runs on **Android, iOS, Desktop and Web**, and 90% of its Kotlin code is
 shared between them.
 
 **▶ [Play it in your browser](https://sillymarvellouschad.github.io/sketch-beasts/)** (nothing to install)
 
-| 1. Draw | 2. Learn | 3. Race |
+| The title | 1. Draw | 2. Learn |
 |:---:|:---:|:---:|
-| <img src="docs/images/draw.png" width="240" alt="A drawn creature with an oval body, two legs and a tail"> | <img src="docs/images/learn.png" width="240" alt="The creature tumbling along while the bar shows attempt 24, best 19.3 metres"> | <img src="docs/images/race.png" width="240" alt="The creature racing over hills with a timer and five hops left"> |
+| <img src="docs/images/title.png" width="240" alt="The title screen: Sketch Beasts, a tagline, and a bug with googly eyes walking along, above the Draw a beast and My beasts buttons"> | <img src="docs/images/draw.png" width="240" alt="A drawn dog with a box body, a round head, four legs and a tail"> | <img src="docs/images/learn.png" width="240" alt="The dog doing a handstand as it learns, at attempt 11 with a best of 16.2 metres"> |
+| **3. Race** | **4. Results** | **5. My beasts** |
+| <img src="docs/images/race.png" width="240" alt="The dog bounding over the hills, 5 seconds into the race with five hops left"> | <img src="docs/images/results.png" width="240" alt="The results: finished in 13.1 seconds, a new best time, and all three stars"> | <img src="docs/images/gallery.png" width="240" alt="My beasts: five kept beasts drawn small with googly eyes, how far each walked, and the dog's time on course 1"> |
 
 ## Try it in two minutes
 

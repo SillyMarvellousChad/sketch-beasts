@@ -60,6 +60,7 @@ jobs:
       - name: Run the shared tests on the iOS simulator
         run: ./gradlew :shared:iosSimulatorArm64Test
       - name: Build the app for the iOS simulator
+        id: build
         if: always()
         run: >-
           xcodebuild
@@ -68,9 +69,20 @@ jobs:
           -configuration Debug
           -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build/ios
           ARCHS=arm64
           CODE_SIGNING_ALLOWED=NO
           build
+      - name: Start the app in an iPhone simulator
+        if: always() && steps.build.outcome == 'success'
+        run: bash .github/scripts/ios-smoke-test.sh build/ios
+      - name: Keep the iPhone pictures and video
+        if: always() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator-pictures
+          path: ios-smoke
+          if-no-files-found: warn
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v7

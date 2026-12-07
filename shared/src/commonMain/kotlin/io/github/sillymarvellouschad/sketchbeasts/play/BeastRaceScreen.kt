@@ -84,7 +84,6 @@ fun BeastRaceScreen(
     racers: List<Racer>,
     courseNumber: Int,
     onRaceOver: (List<RaceOutcome>) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val race = remember(racers, courseNumber) { BeastRace(racers, courseNumbered(courseNumber)) }
@@ -111,7 +110,6 @@ fun BeastRaceScreen(
             courseNumber = courseNumber,
             tenths = tenths,
             canSeeResults = finishers.isNotEmpty() && !over,
-            onBack = onBack,
             onSeeResults = { currentOnRaceOver(race.outcomes(courseNumber)) },
         )
         Box(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {
@@ -151,13 +149,12 @@ fun BeastRaceScreen(
     }
 }
 
-/** Back, the course and time, and See results once someone has finished. */
+/** The course and time, and See results once someone has finished. */
 @Composable
 private fun BeastRaceTopBar(
     courseNumber: Int,
     tenths: Int,
     canSeeResults: Boolean,
-    onBack: () -> Unit,
     onSeeResults: () -> Unit,
 ) {
     Row(
@@ -165,9 +162,6 @@ private fun BeastRaceTopBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
-            Text("Back")
-        }
         Text("Course $courseNumber · ${tenthsText(tenths)}", modifier = Modifier.weight(1f))
         if (canSeeResults) {
             RoleButton(onClick = onSeeResults, role = ButtonRole.Success) {

@@ -48,7 +48,6 @@ private const val PERCENT = 100
  *
  * @param racers the beasts, in the order they were picked.
  * @param outcomes how each beast did, in the same order as [racers].
- * @param onBack called to go back to the player's beasts.
  */
 @Composable
 fun BeastRaceResultsScreen(
@@ -56,7 +55,6 @@ fun BeastRaceResultsScreen(
     outcomes: List<RaceOutcome>,
     onRaceAgain: () -> Unit,
     onNextCourse: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val order = finishingOrder(outcomes)
@@ -69,9 +67,6 @@ fun BeastRaceResultsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
-                Text("My beasts")
-            }
             Text("Course ${outcomes[winner].course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             ShareButton(message = { shareMessage(boastAbout(racers[winner].name, outcomes[winner]), racers[winner].code) })
         }

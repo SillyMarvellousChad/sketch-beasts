@@ -90,27 +90,16 @@ private val TIPS =
         "Chunky bodies with legs usually walk better than thin wiggly lines.",
         "Save your hops for walls, steps and steep hills.",
         "Try racing early, then again once your beast has learned: you'll see the difference.",
-        "Press Back, or use your phone's back gesture, to go back a screen.",
+        "Back, at the top of every page, returns to the page you came from. Home goes to the title.",
     )
 
 /** A guide for new players: how to play, step by step, with a few tips. */
 @Composable
 fun HowToPlayScreen(
     onDraw: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
-                Text("Back")
-            }
-            Text("How to play", style = MaterialTheme.typography.titleMedium)
-        }
         Box(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = GUIDE_WIDTH).fillMaxWidth(),

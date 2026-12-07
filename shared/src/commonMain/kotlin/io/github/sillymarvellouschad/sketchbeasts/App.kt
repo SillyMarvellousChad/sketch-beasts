@@ -1,6 +1,8 @@
 package io.github.sillymarvellouschad.sketchbeasts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -42,6 +44,7 @@ import io.github.sillymarvellouschad.sketchbeasts.share.CreatureCode
 import io.github.sillymarvellouschad.sketchbeasts.title.HowToPlayScreen
 import io.github.sillymarvellouschad.sketchbeasts.title.STARTER_BEAST_CODE
 import io.github.sillymarvellouschad.sketchbeasts.title.TitleScreen
+import io.github.sillymarvellouschad.sketchbeasts.ui.NavBar
 import io.github.sillymarvellouschad.sketchbeasts.ui.SketchBeastsTheme
 
 /** Every drawing learns from the same seed, so the same drawing learns the same way anywhere. */
@@ -70,14 +73,18 @@ fun App(
             startCode?.let { CreatureCode.findIn(it) }?.let { game.load(it, density) }
         }
 
-        CurrentScreen(
-            game = game,
-            density = density,
+        Column(
             modifier =
                 modifier
+                    .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface)
                     .safeContentPadding(),
-        )
+        ) {
+            if (game.screen != Screen.Title) {
+                NavBar(pageName = game.screen.pageName, onBack = game::back, onHome = game::home)
+            }
+            CurrentScreen(game = game, density = density, modifier = Modifier.weight(1f))
+        }
         SystemBack(enabled = game.canGoBack, onBack = game::back)
     }
 }
@@ -93,9 +100,8 @@ private fun BeastRaceScreens(
         BeastRaceResultsScreen(
             racers = game.racers,
             outcomes = outcomes,
-            onRaceAgain = { game.screen = Screen.BeastRace },
+            onRaceAgain = { game.goTo(Screen.BeastRace) },
             onNextCourse = game::nextBeastRaceCourse,
-            onBack = game::back,
             modifier = modifier,
         )
     } else {
@@ -103,7 +109,6 @@ private fun BeastRaceScreens(
             racers = game.racers,
             courseNumber = game.beastRaceCourse,
             onRaceOver = game::beastRaceOver,
-            onBack = game::back,
             modifier = modifier,
         )
     }
@@ -143,7 +148,6 @@ private fun CurrentScreen(
                 beastName = game.beastName,
                 onNewBest = game::recordBest,
                 onRace = game::race,
-                onBack = game::back,
                 modifier = modifier,
                 showTips = game.isNewPlayer,
             )
@@ -155,7 +159,6 @@ private fun CurrentScreen(
                 gait = raceGait,
                 courseNumber = game.courseNumber,
                 onRaceOver = game::raceOver,
-                onBack = game::back,
                 modifier = modifier,
                 showTips = game.isNewPlayer,
             )
@@ -167,9 +170,9 @@ private fun CurrentScreen(
                 previousBest = game.previousBest,
                 creatureCode = game.creatureCode,
                 beastName = game.beastName,
-                onRaceAgain = { game.screen = Screen.Race },
+                onRaceAgain = { game.goTo(Screen.Race) },
                 onNextCourse = game::nextCourse,
-                onLearn = { game.screen = Screen.Learn },
+                onLearn = { game.goTo(Screen.Learn) },
                 modifier = modifier,
                 beast = game.book[game.creatureCode],
             )
@@ -191,22 +194,22 @@ private fun MenuScreen(
     when (game.screen) {
         Screen.Title -> {
             TitleScreen(
-                onDraw = { game.screen = Screen.Draw },
+                onDraw = { game.goTo(Screen.Draw) },
                 onStarter = { game.load(STARTER_BEAST_CODE, density) },
-                onBeasts = game::openGallery,
-                onLeaderboard = { game.screen = Screen.Leaderboard },
-                onHowToPlay = { game.screen = Screen.HowToPlay },
+                onBeasts = { game.goTo(Screen.Gallery) },
+                onLeaderboard = { game.goTo(Screen.Leaderboard) },
+                onHowToPlay = { game.goTo(Screen.HowToPlay) },
                 modifier = modifier,
                 newPlayer = game.book.beasts.isEmpty(),
             )
         }
 
         Screen.HowToPlay -> {
-            HowToPlayScreen(onDraw = { game.screen = Screen.Draw }, onBack = game::back, modifier = modifier)
+            HowToPlayScreen(onDraw = { game.goTo(Screen.Draw) }, modifier = modifier)
         }
 
         Screen.Leaderboard -> {
-            LeaderboardScreen(book = game.book, onBack = game::back, modifier = modifier)
+            LeaderboardScreen(book = game.book, modifier = modifier)
         }
 
         Screen.Gallery -> {
@@ -217,7 +220,6 @@ private fun MenuScreen(
                 onRename = game::rename,
                 onLoad = { code -> game.load(code, density) },
                 onRace = game::startBeastRace,
-                onBack = game::back,
                 modifier = modifier,
             )
         }
@@ -230,7 +232,7 @@ private fun MenuScreen(
             DrawScreen(
                 strokes = game.strokes,
                 onGo = game::go,
-                onBeasts = game::openGallery,
+                onBeasts = { game.goTo(Screen.Gallery) },
                 modifier = modifier,
             )
         }
@@ -246,10 +248,27 @@ private fun MenuScreen(
 private class Game(
     private val storage: Storage,
 ) {
-    var screen by mutableStateOf(Screen.Title)
+    /** Which screen the game is on, and the way back from it. */
+    private var navigation by mutableStateOf(Navigation())
 
-    /** The screen to go back to when the gallery closes. */
-    private var beforeGallery = Screen.Draw
+    val screen: Screen get() = navigation.screen
+
+    /** Whether there's a page to go back to from this one. */
+    val canGoBack: Boolean get() = navigation.canGoBack
+
+    fun goTo(next: Screen) {
+        navigation = navigation.goTo(next)
+    }
+
+    /** Steps back to the page the player came from, if there is one. */
+    fun back() {
+        navigation = navigation.back()
+    }
+
+    /** Goes straight to the title. */
+    fun home() {
+        navigation = navigation.home()
+    }
 
     /** The drawing on the paper. */
     val strokes = mutableStateListOf<InkStroke>()
@@ -303,7 +322,7 @@ private class Game(
 
     fun race(gait: Gait) {
         raceGait = gait
-        screen = Screen.Race
+        goTo(Screen.Race)
     }
 
     /** Keeps the beast's furthest walk, and how it did it, so it can race other beasts later. */
@@ -314,25 +333,12 @@ private class Game(
         previousBest = book[creatureCode]?.bestTimes?.get(result.course)
         result.finishSeconds?.let { seconds -> changeBook { it.withTime(creatureCode, result.course, seconds) } }
         outcome = result
-        screen = Screen.Results
+        goTo(Screen.Results)
     }
 
     fun nextCourse() {
         courseNumber = courseNumber % COURSE_COUNT + 1
-        screen = Screen.Race
-    }
-
-    fun openGallery() {
-        beforeGallery = screen
-        screen = Screen.Gallery
-    }
-
-    /** Whether there's a screen to go back to from this one. */
-    val canGoBack: Boolean get() = screen.back(beforeGallery) != null
-
-    /** Steps back a screen, if there is one to go back to. */
-    fun back() {
-        screen.back(beforeGallery)?.let { screen = it }
+        goTo(Screen.Race)
     }
 
     fun forget(code: String) = changeBook { it.without(code) }
@@ -365,7 +371,7 @@ private class Game(
                 val shape = CreatureCode.decode(code)
                 if (gait != null && shape != null) Racer(code, shape, gait, beast.displayName) else null
             }
-        if (racers.size >= 2) screen = Screen.BeastRace
+        if (racers.size >= 2) goTo(Screen.BeastRace)
     }
 
     /** Keeps each finisher's time, like any race on that course, and shows the finishing order. */
@@ -379,12 +385,12 @@ private class Game(
             if (places[index] == 1 && outcomes[index].finishSeconds != null) changeBook { it.withWin(racer.code) }
         }
         beastRaceOutcomes = outcomes
-        screen = Screen.BeastRaceResults
+        goTo(Screen.BeastRaceResults)
     }
 
     fun nextBeastRaceCourse() {
         beastRaceCourse = beastRaceCourse % COURSE_COUNT + 1
-        screen = Screen.BeastRace
+        goTo(Screen.BeastRace)
     }
 
     private fun startLearning(code: String) {
@@ -393,7 +399,7 @@ private class Game(
         creatureShape = shape
         trainer = GaitTrainer(shape, LEARNING_SEED)
         changeBook { it.with(code) }
-        screen = Screen.Learn
+        goTo(Screen.Learn)
     }
 
     private fun changeBook(change: (BeastBook) -> BeastBook) {

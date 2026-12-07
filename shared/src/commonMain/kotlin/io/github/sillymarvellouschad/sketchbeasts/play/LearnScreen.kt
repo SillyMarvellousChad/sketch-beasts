@@ -108,7 +108,6 @@ fun LearnScreen(
     beastName: String,
     onNewBest: (Attempt) -> Unit,
     onRace: (Gait) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     showTips: Boolean = false,
 ) {
@@ -160,7 +159,7 @@ fun LearnScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        LearnTopBar(attemptCount, best, onBack = onBack, onRace = onRace, shareMessage = {
+        LearnTopBar(attemptCount, best, onRace = onRace, shareMessage = {
             shareMessage(boastAbout(best, beastName), creatureCode)
         })
         LearningPaper(
@@ -175,12 +174,11 @@ fun LearnScreen(
     }
 }
 
-/** Back, how learning is going, Share, and Race once there's a walk to race with. */
+/** How learning is going, Share, and Race once there's a walk to race with. */
 @Composable
 private fun LearnTopBar(
     attemptCount: Int,
     best: Attempt?,
-    onBack: () -> Unit,
     onRace: (Gait) -> Unit,
     shareMessage: () -> String,
 ) {
@@ -189,9 +187,6 @@ private fun LearnTopBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
-            Text("Back")
-        }
         Text(statusText(attemptCount, best), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         ShareButton(message = shareMessage)
         RoleButton(onClick = { best?.let { onRace(it.gait) } }, role = ButtonRole.Success, enabled = best != null) {

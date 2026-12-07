@@ -45,7 +45,9 @@ New here? The app has a **How to play** guide on its title screen. Or follow the
    hops and 60 seconds. The results
    show its time and up to three stars: for finishing, for finishing in under 30 seconds,
    and for finishing without a single hop.
-4. **Press Back** to let it learn some more, or to change the drawing. The phone's back
+4. **Find your way around.** Every page has the same bar at the top: **‹ Back** returns to
+   the page you came from, the page's name sits in the middle, and **Home** goes straight to
+   the title. From the results, Back lets your beast learn some more. The phone's back
    gesture works too, and so does Esc on Desktop.
 5. **Find it again.** Every beast you make is kept, with its best walk and race times.
    Press **Beasts** on the drawing screen to see them all, and tap one to bring it back.

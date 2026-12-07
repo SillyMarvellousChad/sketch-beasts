@@ -86,10 +86,10 @@ fun ResultsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text("Course ${outcome.course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             RoleButton(onClick = onLearn, role = ButtonRole.Quiet) {
                 Text("Learn more")
             }
-            Text("Course ${outcome.course}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             ShareButton(message = { shareMessage(boastAbout(outcome, beastName), creatureCode) })
         }
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)) {

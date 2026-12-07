@@ -86,7 +86,6 @@ fun GalleryScreen(
     onRename: (String, String) -> Unit,
     onLoad: (String) -> Unit,
     onRace: (List<String>) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var loading by remember { mutableStateOf(false) }
@@ -96,7 +95,7 @@ fun GalleryScreen(
     var picked by remember { mutableStateOf(emptyList<String>()) }
 
     Column(modifier = modifier.fillMaxSize()) {
-        TopBar(onBack = onBack, onLoadCode = { loading = true })
+        TopBar(onLoadCode = { loading = true })
         val paper = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR)
         if (beasts.isEmpty()) {
             Box(paper.padding(24.dp), contentAlignment = Alignment.Center) {
@@ -223,19 +222,13 @@ private fun RenameDialog(
 }
 
 @Composable
-private fun TopBar(
-    onBack: () -> Unit,
-    onLoadCode: () -> Unit,
-) {
+private fun TopBar(onLoadCode: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
-            Text("Back")
-        }
-        Text("My beasts", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text("Got a beast code from a friend?", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         RoleButton(onClick = onLoadCode, role = ButtonRole.Info) {
             Text("Load code")
         }

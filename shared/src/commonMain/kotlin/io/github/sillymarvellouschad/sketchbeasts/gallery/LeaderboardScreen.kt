@@ -48,23 +48,12 @@ private val LIST_WIDTH = 560.dp
 @Composable
 fun LeaderboardScreen(
     book: BeastBook,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val walkers = Leaderboard.furthestWalkers(book)
     val courses = Leaderboard.coursesRaced(book)
 
     Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
-                Text("Back")
-            }
-            Text("Leaderboard", style = MaterialTheme.typography.titleMedium)
-        }
         Box(modifier = Modifier.weight(1f).fillMaxWidth().background(PAPER_COLOR), contentAlignment = Alignment.TopCenter) {
             if (walkers.isEmpty()) {
                 Text(

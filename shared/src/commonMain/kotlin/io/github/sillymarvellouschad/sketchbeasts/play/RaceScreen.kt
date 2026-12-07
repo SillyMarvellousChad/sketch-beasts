@@ -83,7 +83,6 @@ fun RaceScreen(
     gait: Gait,
     courseNumber: Int,
     onRaceOver: (RaceOutcome) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     showTips: Boolean = false,
 ) {
@@ -108,9 +107,6 @@ fun RaceScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoleButton(onClick = onBack, role = ButtonRole.Quiet) {
-                Text("Back")
-            }
             Text("${tenthsText(status.tenths)} · ${status.percent}%", modifier = Modifier.weight(1f))
             RoleButton(onClick = hop, role = ButtonRole.Playful, enabled = status.canHop) {
                 Text("Hop (${status.hopsLeft})")

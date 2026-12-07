@@ -261,12 +261,22 @@ GitHub runs all of these, and builds every app, on
 
 - Parts of a creature can pass through each other.
 - The gallery keeps the 40 newest beasts. Making another lets the oldest go.
-- The iOS app is built and its tests run automatically, but it hasn't been played by hand yet.
+- The iOS app is built and its tests run automatically, and every push opens it in an
+  iPhone simulator to check that it starts. It hasn't been played by hand yet.
 
-## Credits
+## How it was made
 
-The app icon, a beast with googly eyes, was designed with Claude, an AI assistant made by
-Anthropic.
+Sketch Beasts is my idea: a game where your own drawing comes to life, teaches itself to
+walk, and then races. I decided what the game should do and what to add as it grew
+(learning to walk, beast races, names, the leaderboard, shape tools, ten obstacle courses,
+the how-to-play guide). I played it as it was built and reported what was broken or
+confusing, for example when racing was hidden for older beasts and when the finishing
+places weren't showing.
+
+I built it with Claude, an AI coding assistant made by Anthropic. Claude wrote most of the
+Kotlin code and tests, following my instructions, and explained how the parts work in
+lesson files so I could learn Kotlin along the way. Claude also designed the app icon, a
+beast with googly eyes.
 
 ## License
 
